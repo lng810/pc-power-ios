@@ -5,5 +5,6 @@ import WidgetKit
 struct PCPowerWidgetBundle: WidgetBundle {
     var body: some Widget {
         PCPowerWidget()
+        PowerLiveActivity()
     }
 }

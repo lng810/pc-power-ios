@@ -1,3 +1,4 @@
+import ActivityKit
 import Foundation
 import SwiftUI
 import WidgetKit
@@ -39,6 +40,7 @@ final class PowerViewModel: ObservableObject {
     private var consecutiveFailures: Int = 0
     private var activeTransition: String?
     private var lastWidgetFingerprint: String = ""
+    private var currentActivity: Activity<PowerActivityAttributes>?
 
     private let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
@@ -260,6 +262,7 @@ final class PowerViewModel: ObservableObject {
         Haptics.impact(.medium)
         isBusy = true
         setLog("Sending magic packet...", tone: .pending)
+        startLiveActivity(action: "wake", title: "Waking...", detail: "Sending magic packet")
 
         Task {
             do {
@@ -271,12 +274,15 @@ final class PowerViewModel: ObservableObject {
                     beginTransition(kind: "wake", badgeText: "Waking...", initialLog: "Magic packet sent. Waiting for PC")
                 } else {
                     Haptics.notify(.error)
-                    setLog(res.error ?? "Failed to send magic packet", tone: .error, autoClearSeconds: 8)
+                    let msg = res.error ?? "Failed to send magic packet"
+                    setLog(msg, tone: .error, autoClearSeconds: 8)
+                    completeLiveActivity(action: "wake", title: "Wake Failed", detail: msg, phase: "error")
                 }
             } catch {
                 isBusy = false
                 Haptics.notify(.error)
                 setLog(error.localizedDescription, tone: .error, autoClearSeconds: 8)
+                completeLiveActivity(action: "wake", title: "Wake Failed", detail: error.localizedDescription, phase: "error")
             }
         }
     }
@@ -310,6 +316,7 @@ final class PowerViewModel: ObservableObject {
         Haptics.impact(action.isDanger ? .heavy : .medium)
         isBusy = true
         setLog("Sending \(action.label.lowercased()) command...", tone: .pending)
+        startLiveActivity(action: action.rawValue, title: "\(action.label)...", detail: "Sending command")
 
         Task {
             do {
@@ -320,7 +327,9 @@ final class PowerViewModel: ObservableObject {
                     Haptics.notify(.success)
                     switch action {
                     case .lock:
-                        setLog(res.message ?? "Workstation locked", tone: .success, autoClearSeconds: 6)
+                        let msg = res.message ?? "Workstation locked"
+                        setLog(msg, tone: .success, autoClearSeconds: 6)
+                        completeLiveActivity(action: "lock", title: "Locked", detail: msg, phase: "done")
                     case .sleep:
                         beginTransition(kind: "sleep", badgeText: "Sleeping...", initialLog: "PC entering sleep")
                     case .shutdown:
@@ -330,12 +339,15 @@ final class PowerViewModel: ObservableObject {
                     }
                 } else {
                     Haptics.notify(.error)
-                    setLog(res.error ?? "Command failed", tone: .error, autoClearSeconds: 8)
+                    let msg = res.error ?? "Command failed"
+                    setLog(msg, tone: .error, autoClearSeconds: 8)
+                    completeLiveActivity(action: action.rawValue, title: "\(action.label) Failed", detail: msg, phase: "error")
                 }
             } catch {
                 isBusy = false
                 Haptics.notify(.error)
                 setLog(error.localizedDescription, tone: .error, autoClearSeconds: 8)
+                completeLiveActivity(action: action.rawValue, title: "\(action.label) Failed", detail: error.localizedDescription, phase: "error")
             }
         }
     }
@@ -346,6 +358,7 @@ final class PowerViewModel: ObservableObject {
         badgeState = .transitioning(badgeText)
         let startedAt = Date()
         setLog("\(initialLog) (0s)...", tone: .pending)
+        updateLiveActivity(action: kind, title: badgeText, detail: initialLog)
 
         tickerTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             guard let self else { return }
@@ -379,6 +392,7 @@ final class PowerViewModel: ObservableObject {
                 if elapsed > maxWait {
                     self.finishTransition()
                     self.setLog("Timed out waiting for PC state change.", tone: .error, autoClearSeconds: 8)
+                    self.completeLiveActivity(action: kind, title: "Timed Out", detail: "No state change detected", phase: "error")
                     await self.checkStatus(showCheckingIfInitial: false)
                     return
                 }
@@ -394,6 +408,7 @@ final class PowerViewModel: ObservableObject {
                         self.applyStatus(status)
                         Haptics.notify(.success)
                         self.setLog("PC is now online (\(Int(elapsed))s)", tone: .success, autoClearSeconds: 8)
+                        self.completeLiveActivity(action: "wake", title: "Online", detail: "Ready in \(Int(elapsed))s", phase: "done")
                         return
                     }
                 case "sleep":
@@ -402,6 +417,7 @@ final class PowerViewModel: ObservableObject {
                         self.applyStatus(status)
                         Haptics.notify(.success)
                         self.setLog("PC is now asleep (\(Int(elapsed))s)", tone: .success, autoClearSeconds: 8)
+                        self.completeLiveActivity(action: "sleep", title: "Asleep", detail: "Done in \(Int(elapsed))s", phase: "done")
                         return
                     }
                 case "shutdown":
@@ -410,6 +426,7 @@ final class PowerViewModel: ObservableObject {
                         self.applyStatus(status)
                         Haptics.notify(.success)
                         self.setLog("PC is now shut down (\(Int(elapsed))s)", tone: .success, autoClearSeconds: 8)
+                        self.completeLiveActivity(action: "shutdown", title: "Shut Down", detail: "Done in \(Int(elapsed))s", phase: "done")
                         return
                     }
                 case "reboot":
@@ -420,6 +437,7 @@ final class PowerViewModel: ObservableObject {
                         self.applyStatus(status)
                         Haptics.notify(.success)
                         self.setLog("PC reboot complete (\(Int(elapsed))s)", tone: .success, autoClearSeconds: 8)
+                        self.completeLiveActivity(action: "reboot", title: "Online", detail: "Rebooted in \(Int(elapsed))s", phase: "done")
                         return
                     }
                 default:
@@ -440,6 +458,74 @@ final class PowerViewModel: ObservableObject {
 
     private func cancelTransition() {
         finishTransition()
+    }
+
+    // MARK: - Live Activity / Dynamic Island
+
+    private func startLiveActivity(action: String, title: String, detail: String) {
+        guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
+
+        // Dismiss any existing activity before starting a new one
+        if let existing = currentActivity {
+            Task {
+                await existing.end(nil, dismissalPolicy: .immediate)
+            }
+            currentActivity = nil
+        }
+
+        let attributes = PowerActivityAttributes(hostName: SharedConfig.hostName)
+        let state = PowerActivityAttributes.ContentState(
+            action: action,
+            title: title,
+            detail: detail,
+            phase: "active",
+            startedAt: Date(),
+            completedAt: nil
+        )
+        let content = ActivityContent(state: state, staleDate: nil)
+        do {
+            currentActivity = try Activity<PowerActivityAttributes>.request(
+                attributes: attributes,
+                content: content,
+                pushType: nil
+            )
+        } catch {
+            currentActivity = nil
+        }
+    }
+
+    private func updateLiveActivity(action: String, title: String, detail: String) {
+        guard let activity = currentActivity else { return }
+        let startedAt = activity.content.state.startedAt
+        let state = PowerActivityAttributes.ContentState(
+            action: action,
+            title: title,
+            detail: detail,
+            phase: "active",
+            startedAt: startedAt,
+            completedAt: nil
+        )
+        Task {
+            await activity.update(ActivityContent(state: state, staleDate: nil))
+        }
+    }
+
+    private func completeLiveActivity(action: String, title: String, detail: String, phase: String) {
+        guard let activity = currentActivity else { return }
+        let startedAt = activity.content.state.startedAt
+        let state = PowerActivityAttributes.ContentState(
+            action: action,
+            title: title,
+            detail: detail,
+            phase: phase,
+            startedAt: startedAt,
+            completedAt: Date()
+        )
+        currentActivity = nil
+        Task {
+            let dismissAt = Date().addingTimeInterval(4.0)
+            await activity.end(ActivityContent(state: state, staleDate: nil), dismissalPolicy: .after(dismissAt))
+        }
     }
 
     private func setLog(_ text: String, tone: LogTone, autoClearSeconds: TimeInterval? = nil) {

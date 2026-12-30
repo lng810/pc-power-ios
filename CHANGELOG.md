@@ -4,6 +4,12 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.8] - 2026-12-30
+* **Dynamic Island & Live Activity (`PowerLiveActivity`)**:
+  * Added `ActivityKit` Live Activity (`PowerActivityAttributes` + `PowerLiveActivity`) inside `PCPowerWidgetBundle` and enabled `NSSupportsLiveActivities`.
+  * Shows a pulsing amber action icon (`bolt.fill`, `lock.fill`, `moon.fill`, `arrow.clockwise`, `power`) with a live elapsed timer in the Dynamic Island & Lock Screen banner whenever a PC command is triggered.
+  * Automatically replaces the icon with an emerald **checkmark tick** once the PC confirms the target state (or red warning on error/timeout) and dismisses itself after 4 seconds.
+
 ## [1.0.7] - 2026-12-30
 * **Widget Pairing Fallback (`AppIntentConfiguration`)**: Switched `PCPowerWidget` from `StaticConfiguration` to `AppIntentConfiguration` with optional **Relay URL** and **Device Token** fields under **Edit Widget**. Automatically uses the shared App Group (`group.com.lng810.pcpower`) when available, and works even if the signing certificate strips or renames App Group entitlements.
 * **Clear / Tinted Icon Theming Fix**: Updated `PCPowerWidget` to inspect `@Environment(\.widgetRenderingMode)` so non-`fullColor` modes (Clear / Tinted / Liquid Glass) render subtle translucent glass outlines with `.widgetAccentable()` accents instead of solid white button slabs.
