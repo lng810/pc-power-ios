@@ -9,8 +9,7 @@ struct ContentView: View {
             Theme.bg.ignoresSafeArea()
 
             if !vm.isPaired || vm.showSettings {
-                PairingCardView(vm: vm)
-                    .padding(.horizontal, 16)
+                PairingView(vm: vm)
                     .transition(.opacity)
             } else {
                 DashboardView(vm: vm)
@@ -174,9 +173,9 @@ private struct DashboardView: View {
     }
 }
 
-// MARK: - Pairing / Settings Card
+// MARK: - Full-Screen Pairing / Connection Settings (Option 2 + 3 Blend)
 
-private struct PairingCardView: View {
+private struct PairingView: View {
     @ObservedObject var vm: PowerViewModel
     @State private var urlInput: String = ""
     @State private var tokenInput: String = ""
@@ -189,36 +188,80 @@ private struct PairingCardView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            // Top Bar
+            HStack(spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "key.fill")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 13.5, weight: .medium))
                         .foregroundColor(Theme.textMuted)
                     Text(vm.isPaired ? "CONNECTION SETTINGS" : "DEVICE PAIRING")
-                        .font(.system(size: 13.5, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 14, weight: .semibold, design: .monospaced))
                         .foregroundColor(Theme.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
                 }
 
-                Spacer()
+                Spacer(minLength: 8)
 
                 if vm.isPaired {
                     Button {
+                        Haptics.impact(.light)
                         vm.showSettings = false
                     } label: {
                         Text("Done")
-                            .font(.system(size: 12, weight: .medium, design: .monospaced))
+                            .font(.system(size: 13, weight: .medium, design: .monospaced))
                             .foregroundColor(Theme.textDim)
+                            .padding(.vertical, 4)
+                            .padding(.horizontal, 6)
                     }
                     .buttonStyle(.plain)
                 }
             }
-            .padding(.bottom, 14)
+            .padding(.bottom, 16)
 
             DividerLine()
 
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Enter your Raspberry Pi relay URL and master device key. Credentials are stored in the iOS Keychain.")
-                    .font(.system(size: 12.5))
+            // Status Hero
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("STORAGE")
+                        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                        .foregroundColor(Theme.textMuted)
+                        .kerning(0.8)
+
+                    HStack(spacing: 10) {
+                        Circle()
+                            .fill(vm.isPaired ? Theme.success : Theme.warning)
+                            .frame(width: 11, height: 11)
+                        Text(vm.isPaired ? "Paired" : "Setup Required")
+                            .font(.system(size: 26, weight: .semibold, design: .monospaced))
+                            .foregroundColor(vm.isPaired ? Theme.text : Theme.textDim)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                }
+
+                Spacer(minLength: 8)
+
+                VStack(alignment: .trailing, spacing: 6) {
+                    Text("VAULT")
+                        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                        .foregroundColor(Theme.textMuted)
+                        .kerning(0.8)
+
+                    Text("Keychain")
+                        .font(.system(size: 14, weight: .medium, design: .monospaced))
+                        .foregroundColor(Theme.textDim)
+                }
+            }
+            .padding(.vertical, 20)
+
+            DividerLine()
+
+            // Fields
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Enter your Raspberry Pi relay URL and master device key. Credentials are saved securely in the iOS Keychain.")
+                    .font(.system(size: 13))
                     .foregroundColor(Theme.textDim)
                     .fixedSize(horizontal: false, vertical: true)
 
@@ -240,16 +283,30 @@ private struct PairingCardView: View {
                         .font(.system(size: 10.5, weight: .medium, design: .monospaced))
                         .foregroundColor(Theme.textMuted)
                         .kerning(0.8)
-                    SecureField("Paste pairing token", text: $tokenInput)
+                    SecureField(vm.isPaired ? "Enter new pairing token" : "Paste pairing token", text: $tokenInput)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                         .focused($focusedField, equals: .token)
                         .recessedField(isFocused: focusedField == .token, isError: vm.pairingError != nil)
                 }
+            }
+            .padding(.vertical, 18)
 
-                if let err = vm.pairingError {
-                    LogLineView(text: err, tone: .error)
+            DividerLine()
+
+            Spacer(minLength: 16)
+
+            // Bottom Thumb Zone
+            VStack(spacing: 12) {
+                Group {
+                    if let err = vm.pairingError {
+                        LogLineView(text: err, tone: .error)
+                            .transition(.opacity)
+                    } else {
+                        Color.clear
+                    }
                 }
+                .frame(minHeight: 22)
 
                 Button {
                     focusedField = nil
@@ -257,43 +314,46 @@ private struct PairingCardView: View {
                         await vm.pair(url: urlInput, token: tokenInput)
                     }
                 } label: {
-                    if vm.isPairing {
-                        ProgressView()
-                            .tint(Theme.bg)
-                    } else {
-                        Text(vm.isPaired ? "Verify & Update Key" : "Pair Device")
+                    Group {
+                        if vm.isPairing {
+                            ProgressView()
+                                .tint(Theme.bg)
+                        } else {
+                            Text(vm.isPaired ? "Verify & Update Key" : "Pair Device")
+                                .font(.system(size: 14.5, weight: .semibold))
+                        }
                     }
+                    .padding(.vertical, 4)
                 }
                 .buttonStyle(PrimaryCTAButtonStyle())
                 .disabled(vm.isPairing)
 
                 if vm.isPaired {
                     Button {
+                        focusedField = nil
                         vm.unpair()
                     } label: {
-                        HStack(spacing: 6) {
+                        HStack(spacing: 8) {
                             Image(systemName: "trash")
-                                .font(.system(size: 12))
+                                .font(.system(size: 13.5, weight: .medium))
                             Text("Clear Keychain & Unpair")
-                                .font(.system(size: 12.5, weight: .medium))
+                                .font(.system(size: 13, weight: .medium))
                         }
                         .foregroundColor(Theme.danger)
+                        .padding(.vertical, 4)
                     }
                     .buttonStyle(MechanicalTileButtonStyle(borderColor: Theme.cardBorder))
                 }
             }
-            .padding(.top, 14)
+            .padding(.bottom, 12)
         }
-        .padding(18)
-        .frame(maxWidth: 380)
-        .background(
-            RoundedRectangle(cornerRadius: Theme.cardRadius)
-                .fill(Theme.cardBg)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.cardRadius)
-                .stroke(Theme.cardBorder, lineWidth: 1)
-        )
+        .padding(.horizontal, 20)
+        .padding(.top, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            focusedField = nil
+        }
         .onAppear {
             urlInput = vm.serverURL
             tokenInput = ""
