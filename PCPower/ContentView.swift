@@ -303,9 +303,9 @@ private struct PairingView: View {
                     .foregroundColor(Theme.textMuted)
                     .kerning(0.6)
                 Spacer()
-                Text(SharedStore.isAppGroupAvailable ? "App Group Active" : "App Group Missing")
+                Text(SharedStore.syncStatusText)
                     .font(.system(size: 11.5, weight: .regular, design: .monospaced))
-                    .foregroundColor(SharedStore.isAppGroupAvailable ? Theme.success : Theme.warning)
+                    .foregroundColor(SharedStore.isSyncAvailable ? Theme.success : Theme.warning)
             }
             .padding(.vertical, 12)
 

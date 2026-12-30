@@ -4,6 +4,10 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.14] - 2026-12-30
+* **Wildcard Keychain Sharing Sync**: Added dynamic Keychain Access Group discovery (`<TEAMID>.com.lng810.pcpower.shared` using `embedded.mobileprovision` wildcard `keychain-access-groups`, zero hardcoded Team IDs) with dual-write fallback to App Groups. Allows the main app and widget extension to share credentials and live snapshots seamlessly even when signers strip `com.apple.security.application-groups`.
+* **Updated `WIDGET SYNC` Diagnostic**: Now reports `Keychain Active`, `App Group Active`, or `Sync Missing`.
+
 ## [1.0.13] - 2026-12-30
 * **Embed Entitlements via Ad-Hoc Signing (`codesign --sign -`)**: Because `CODE_SIGNING_ALLOWED=NO` skips embedding `.entitlements` into the Mach-O binaries, CI now ad-hoc signs both `PCPowerWidget.appex` and `PCPower.app` with their respective entitlements before zipping `PCPower.ipa`, ensuring signers preserve the `com.apple.security.application-groups` entitlement when re-signing.
 

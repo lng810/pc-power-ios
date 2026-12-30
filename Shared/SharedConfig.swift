@@ -1,7 +1,10 @@
 import Foundation
+import Security
 
 enum SharedConfig {
     static let fallbackAppGroup = "group.com.lng810.pcpower"
+    static let keychainService = "com.lng810.pcpower.shared"
+    static let keychainGroupSuffix = "com.lng810.pcpower.shared"
     static let widgetKind = "PCPowerWidget"
     static let hostName = "DESKTOP-LOKOFB2"
     static let armDuration: TimeInterval = 5.0
@@ -82,16 +85,22 @@ enum SharedStore {
     private static let armedActionKey = "shared_armed_action"
     private static let armedUntilKey = "shared_armed_until"
 
-    /// Dynamically discovers the first valid App Group entitlement embedded in the signed app/extension
-    /// so sharing works with any certificate or signer without hardcoding private group IDs.
-    static let activeAppGroup: String? = {
-        var candidates: [String] = [SharedConfig.fallbackAppGroup]
-        candidates.append(contentsOf: readEmbeddedAppGroups(from: Bundle.main.bundleURL))
+    private static var bundleURLs: [URL] {
+        var urls: [URL] = [Bundle.main.bundleURL]
         if Bundle.main.bundleURL.pathExtension == "appex" {
             let appURL = Bundle.main.bundleURL
                 .deletingLastPathComponent() // PlugIns
                 .deletingLastPathComponent() // .app
-            candidates.append(contentsOf: readEmbeddedAppGroups(from: appURL))
+            urls.append(appURL)
+        }
+        return urls
+    }
+
+    /// Dynamically discovers the first valid App Group entitlement embedded in the signed app/extension.
+    static let activeAppGroup: String? = {
+        var candidates: [String] = [SharedConfig.fallbackAppGroup]
+        for url in bundleURLs {
+            candidates.append(contentsOf: readEmbeddedPlistArray(from: url, key: "com.apple.security.application-groups"))
         }
 
         var seen = Set<String>()
@@ -103,8 +112,49 @@ enum SharedStore {
         return nil
     }()
 
+    /// Dynamically builds candidate Keychain Access Groups using the signing profile's wildcard team ID
+    /// (zero private team IDs hardcoded in the public repository).
+    static let activeKeychainGroup: String? = {
+        var candidates: [String] = []
+        for url in bundleURLs {
+            if let teamID = readEmbeddedPlistString(from: url, key: "com.apple.developer.team-identifier") {
+                candidates.append("\(teamID).\(SharedConfig.keychainGroupSuffix)")
+            }
+            for raw in readEmbeddedPlistArray(from: url, key: "keychain-access-groups") {
+                if raw.hasSuffix(".*") {
+                    let prefix = String(raw.dropLast(2))
+                    candidates.append("\(prefix).\(SharedConfig.keychainGroupSuffix)")
+                } else if raw != "com.apple.token" {
+                    candidates.append(raw)
+                }
+            }
+        }
+
+        var seen = Set<String>()
+        for group in candidates where seen.insert(group).inserted {
+            if probeKeychainGroup(group) {
+                return group
+            }
+        }
+        return nil
+    }()
+
     static var isAppGroupAvailable: Bool {
         activeAppGroup != nil
+    }
+
+    static var isKeychainSharingAvailable: Bool {
+        activeKeychainGroup != nil
+    }
+
+    static var syncStatusText: String {
+        if activeKeychainGroup != nil { return "Keychain Active" }
+        if activeAppGroup != nil { return "App Group Active" }
+        return "Sync Missing"
+    }
+
+    static var isSyncAvailable: Bool {
+        activeKeychainGroup != nil || activeAppGroup != nil
     }
 
     private static var defaults: UserDefaults {
@@ -114,16 +164,33 @@ enum SharedStore {
         return .standard
     }
 
-    private static func readEmbeddedAppGroups(from bundleURL: URL) -> [String] {
+    // MARK: - Profile Reading Helpers
+
+    private static func readEmbeddedProfileXML(from bundleURL: URL) -> String? {
         let profileURL = bundleURL.appendingPathComponent("embedded.mobileprovision")
         guard let data = try? Data(contentsOf: profileURL),
               let raw = String(data: data, encoding: .isoLatin1),
               let xmlStart = raw.range(of: "<?xml"),
               let xmlEnd = raw.range(of: "</plist>") else {
-            return []
+            return nil
         }
-        let xml = String(raw[xmlStart.lowerBound..<xmlEnd.upperBound])
-        guard let keyRange = xml.range(of: "<key>com.apple.security.application-groups</key>"),
+        return String(raw[xmlStart.lowerBound..<xmlEnd.upperBound])
+    }
+
+    private static func readEmbeddedPlistString(from bundleURL: URL, key: String) -> String? {
+        guard let xml = readEmbeddedProfileXML(from: bundleURL),
+              let keyRange = xml.range(of: "<key>\(key)</key>"),
+              let strStart = xml.range(of: "<string>", range: keyRange.upperBound..<xml.endIndex),
+              let strEnd = xml.range(of: "</string>", range: strStart.upperBound..<xml.endIndex) else {
+            return nil
+        }
+        let val = String(xml[strStart.upperBound..<strEnd.lowerBound]).trimmingCharacters(in: .whitespacesAndNewlines)
+        return val.isEmpty ? nil : val
+    }
+
+    private static func readEmbeddedPlistArray(from bundleURL: URL, key: String) -> [String] {
+        guard let xml = readEmbeddedProfileXML(from: bundleURL),
+              let keyRange = xml.range(of: "<key>\(key)</key>"),
               let arrayStart = xml.range(of: "<array>", range: keyRange.upperBound..<xml.endIndex),
               let arrayEnd = xml.range(of: "</array>", range: arrayStart.upperBound..<xml.endIndex) else {
             return []
@@ -140,20 +207,106 @@ enum SharedStore {
         }
     }
 
+    // MARK: - Shared Keychain Helpers
+
+    private static func probeKeychainGroup(_ group: String) -> Bool {
+        let probeAccount = "__pcpower_probe__"
+        let data = Data("ok".utf8)
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: SharedConfig.keychainService,
+            kSecAttrAccount as String: probeAccount,
+            kSecAttrAccessGroup as String: group
+        ]
+        SecItemDelete(query as CFDictionary)
+        query[kSecValueData as String] = data
+        query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        let status = SecItemAdd(query as CFDictionary, nil)
+        if status == errSecSuccess || status == errSecDuplicateItem {
+            SecItemDelete([
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: SharedConfig.keychainService,
+                kSecAttrAccount as String: probeAccount,
+                kSecAttrAccessGroup as String: group
+            ] as CFDictionary)
+            return true
+        }
+        return false
+    }
+
+    private static func saveKeychainValue(_ value: String, account: String) {
+        guard let group = activeKeychainGroup,
+              let data = value.data(using: .utf8) else { return }
+        var query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: SharedConfig.keychainService,
+            kSecAttrAccount as String: account,
+            kSecAttrAccessGroup as String: group
+        ]
+        SecItemDelete(query as CFDictionary)
+        query[kSecValueData as String] = data
+        query[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+        SecItemAdd(query as CFDictionary, nil)
+    }
+
+    private static func loadKeychainValue(account: String) -> String? {
+        guard let group = activeKeychainGroup else { return nil }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: SharedConfig.keychainService,
+            kSecAttrAccount as String: account,
+            kSecAttrAccessGroup as String: group,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &item)
+        guard status == errSecSuccess,
+              let data = item as? Data,
+              let str = String(data: data, encoding: .utf8) else {
+            return nil
+        }
+        return str
+    }
+
+    private static func deleteKeychainValue(account: String) {
+        guard let group = activeKeychainGroup else { return }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: SharedConfig.keychainService,
+            kSecAttrAccount as String: account,
+            kSecAttrAccessGroup as String: group
+        ]
+        SecItemDelete(query as CFDictionary)
+    }
+
+    // MARK: - Public API (Keychain Sharing + App Group Dual-Write)
+
     static func saveCredentials(url: String, token: String) {
+        saveKeychainValue(url, account: serverURLKey)
+        saveKeychainValue(token, account: deviceTokenKey)
         let d = defaults
         d.set(url, forKey: serverURLKey)
         d.set(token, forKey: deviceTokenKey)
     }
 
     static func loadCredentials() -> (url: String, token: String) {
+        let kcURL = loadKeychainValue(account: serverURLKey)
+        let kcToken = loadKeychainValue(account: deviceTokenKey)
         let d = defaults
-        let url = d.string(forKey: serverURLKey) ?? SharedConfig.defaultServerURL
-        let token = d.string(forKey: deviceTokenKey) ?? ""
+        let url = (kcURL?.isEmpty == false ? kcURL : nil)
+            ?? d.string(forKey: serverURLKey)
+            ?? SharedConfig.defaultServerURL
+        let token = (kcToken?.isEmpty == false ? kcToken : nil)
+            ?? d.string(forKey: deviceTokenKey)
+            ?? ""
         return (url, token)
     }
 
     static func clearCredentials() {
+        deleteKeychainValue(account: serverURLKey)
+        deleteKeychainValue(account: deviceTokenKey)
+        deleteKeychainValue(account: snapshotKey)
         let d = defaults
         d.removeObject(forKey: serverURLKey)
         d.removeObject(forKey: deviceTokenKey)
@@ -162,25 +315,32 @@ enum SharedStore {
     }
 
     static func saveSnapshot(_ snapshot: WidgetSnapshot) {
-        guard let data = try? JSONEncoder().encode(snapshot) else { return }
+        guard let data = try? JSONEncoder().encode(snapshot),
+              let json = String(data: data, encoding: .utf8) else { return }
+        saveKeychainValue(json, account: snapshotKey)
         defaults.set(data, forKey: snapshotKey)
     }
 
     static func loadSnapshot() -> WidgetSnapshot {
-        guard let data = defaults.data(forKey: snapshotKey),
-              let snapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: data) else {
-            let creds = loadCredentials()
-            return creds.token.isEmpty ? .unconfigured : WidgetSnapshot(
-                isPaired: true,
-                online: false,
-                powerState: "unknown",
-                latency: nil,
-                targetIP: "—",
-                lastActionText: "—",
-                updatedAt: 0
-            )
+        if let json = loadKeychainValue(account: snapshotKey),
+           let data = json.data(using: .utf8),
+           let snapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: data) {
+            return snapshot
         }
-        return snapshot
+        if let data = defaults.data(forKey: snapshotKey),
+           let snapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: data) {
+            return snapshot
+        }
+        let creds = loadCredentials()
+        return creds.token.isEmpty ? .unconfigured : WidgetSnapshot(
+            isPaired: true,
+            online: false,
+            powerState: "unknown",
+            latency: nil,
+            targetIP: "—",
+            lastActionText: "—",
+            updatedAt: 0
+        )
     }
 
     static func arm(_ action: String) {
