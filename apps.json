@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.22",
-          "date": "2026-12-30T12:02:53Z",
-          "localizedDescription": "Add iOS 18 availability guard for requestConfirmation(dialog:)",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.22/PCPower.ipa",
-          "size": 644058,
+          "version": "1.0.23",
+          "date": "2026-12-30T18:35:21Z",
+          "localizedDescription": "Fill 1x2 widget vertically and harden Dynamic Island auto-dismiss",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.23/PCPower.ipa",
+          "size": 661329,
           "minOSVersion": "17.0"
         }
       ],
