@@ -4,6 +4,9 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.13] - 2026-12-30
+* **Embed Entitlements via Ad-Hoc Signing (`codesign --sign -`)**: Because `CODE_SIGNING_ALLOWED=NO` skips embedding `.entitlements` into the Mach-O binaries, CI now ad-hoc signs both `PCPowerWidget.appex` and `PCPower.app` with their respective entitlements before zipping `PCPower.ipa`, ensuring signers preserve the `com.apple.security.application-groups` entitlement when re-signing.
+
 ## [1.0.12] - 2026-12-30
 * **Build-Time App Group Secret Injection**: Updated `.github/workflows/build-ios.yml` to inject optional `secrets.APP_GROUP_ID` into both `PCPower/PCPower.entitlements` and `PCPowerWidget/PCPowerWidget.entitlements` before `xcodegen generate`, then restore them before committing `apps.json`. Keeps private certificate App Group IDs out of the public repository while enabling seamless widget credential sharing across every auto-update.
 

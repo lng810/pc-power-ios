@@ -76,6 +76,18 @@ jobs:
           rm -rf Payload PCPower.ipa
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
+
+          # Ad-hoc sign extension and app so CODE_SIGNING_ALLOWED=NO doesn't drop entitlements
+          EXT_PATH="Payload/PCPower.app/PlugIns/PCPowerWidget.appex"
+          if [ -d "$EXT_PATH" ]; then
+            codesign --force --sign - --entitlements PCPowerWidget/PCPowerWidget.entitlements "$EXT_PATH"
+            echo "--- Widget embedded entitlements ---"
+            codesign -d --entitlements - "$EXT_PATH" 2>&1 || true
+          fi
+          codesign --force --sign - --entitlements PCPower/PCPower.entitlements "Payload/PCPower.app"
+          echo "--- App embedded entitlements ---"
+          codesign -d --entitlements - "Payload/PCPower.app" 2>&1 || true
+
           zip -r -9 PCPower.ipa Payload
           SIZE=$(stat -f%z PCPower.ipa)
           echo "size=$SIZE" >> "$GITHUB_OUTPUT"
