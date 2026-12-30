@@ -4,6 +4,12 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.18] - 2026-12-30
+* **iOS 18+ Control Center & Lock Screen Controls (`ControlWidget`)**:
+  * Added `PCPowerWidget/PowerControlWidgets.swift` (`WakeControlWidget`, `SleepControlWidget`, `LockControlWidget`) guarded by `@available(iOS 18.0, *)` and registered in `PCPowerWidgetBundle`.
+* **Live Activity Tracking from Siri (`PCShortcuts.swift`)**:
+  * Siri power intents now launch `PowerLiveActivity` in the Dynamic Island / Lock Screen and poll `/api/status` in the background (with `UIApplication.beginBackgroundTask`) until completion — e.g. `Wake` → `Online`, `Sleep` → `Asleep`, `Shut Down` → `Shut Down`, and `Reboot` → `Rebooting...` → `Online`.
+
 ## [1.0.17] - 2026-12-30
 * **Siri & Apple Intelligence (`AppIntents` + `AppShortcutsProvider`)**:
   * Added `PCPower/PCShortcuts.swift` with 6 background `AppIntent`s (**Wake PC**, **Sleep PC**, **Lock PC**, **Restart PC**, **Shut Down PC**, and **Check PC Status**) reading credentials from the main app `KeychainStore` (with `SharedStore` fallback) and refreshing the Home Screen widget on completion.
