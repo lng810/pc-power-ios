@@ -4,6 +4,15 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.20] - 2026-12-30
+* **Expanded Dynamic Island Alignment Fix (`PowerLiveActivity.swift`)**:
+  * Moved `hostName`, `title`, and `detail` into the full-width `.bottom` region so nothing clips or collides with the TrueDepth pill, keeping only the circular icon in `.leading` and the timer / status icon in `.trailing`.
+* **Compact Dynamic Island Spacing & Double-Tick Fix (`PowerActivityAttributes.swift`, `PowerLiveActivity.swift`)**:
+  * Added `actionSymbolName` so the leading circle always keeps the action's own icon (`bolt.fill`, `moon.fill`, `lock.fill`, `arrow.clockwise`, `power`) turning green on completion, while only the trailing side displays the checkmark.
+  * Switched timer rendering to `Text(timerInterval: state.startedAt...state.startedAt.addingTimeInterval(599), countsDown: false)` so iOS no longer reserves blank hours-column width on the right side.
+* **Control Center Polish (`PowerControlWidgets.swift`)**:
+  * Added `static let kind`, concise `Label("...", systemImage: "...")`, and semantic `.tint(...)` accents (`green`, `indigo`, `orange`) on Wake, Sleep, and Lock controls.
+
 ## [1.0.19] - 2026-12-30
 * **Dynamic Island Balance & Completion Checkmark Fix (`PowerLiveActivity.swift`, `PowerViewModel.swift`, `PCShortcuts.swift`)**:
   * Balanced compact Dynamic Island proportions with a `22×22` tinted leading icon pill and a tighter `34pt` monospaced trailing timer.

@@ -29,10 +29,9 @@ struct PowerLiveActivity: Widget {
                     Circle()
                         .fill(accent.opacity(0.18))
                         .frame(width: 36, height: 36)
-                    Image(systemName: state.symbolName)
+                    Image(systemName: state.isError ? "exclamationmark.triangle.fill" : state.actionSymbolName)
                         .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(accent)
-                        .contentTransition(.symbolEffect(.replace))
                         .symbolEffect(.pulse, options: .repeating, isActive: state.isActive)
                 }
 
@@ -52,11 +51,11 @@ struct PowerLiveActivity: Widget {
                 Spacer(minLength: 8)
 
                 if state.isActive {
-                    Text(state.startedAt, style: .timer)
+                    Text(timerInterval: state.startedAt...state.startedAt.addingTimeInterval(599), countsDown: false)
                         .font(.system(size: 13, weight: .medium, design: .monospaced))
                         .monospacedDigit()
                         .foregroundColor(accent)
-                        .frame(minWidth: 38, alignment: .trailing)
+                        .multilineTextAlignment(.trailing)
                 } else {
                     Image(systemName: state.isDone ? "checkmark.circle.fill" : "xmark.circle.fill")
                         .font(.system(size: 22))
@@ -73,96 +72,86 @@ struct PowerLiveActivity: Widget {
             let accent = LiveTheme.accent(for: state)
 
             return DynamicIsland {
-                // Expanded presentation
+                // Expanded presentation: keep leading/trailing minimal so nothing clips
                 DynamicIslandExpandedRegion(.leading) {
-                    HStack(spacing: 8) {
-                        ZStack {
-                            Circle()
-                                .fill(accent.opacity(0.18))
-                                .frame(width: 26, height: 26)
-                            Image(systemName: state.symbolName)
-                                .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(accent)
-                                .contentTransition(.symbolEffect(.replace))
-                                .symbolEffect(.pulse, options: .repeating, isActive: state.isActive)
-                        }
-                        Text(context.attributes.hostName)
-                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                            .foregroundColor(LiveTheme.text)
-                            .lineLimit(1)
+                    ZStack {
+                        Circle()
+                            .fill(accent.opacity(0.2))
+                            .frame(width: 34, height: 34)
+                        Image(systemName: state.isError ? "exclamationmark.triangle.fill" : state.actionSymbolName)
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(accent)
+                            .symbolEffect(.pulse, options: .repeating, isActive: state.isActive)
                     }
-                    .padding(.leading, 4)
+                    .padding(.leading, 6)
+                    .padding(.top, 2)
                 }
 
                 DynamicIslandExpandedRegion(.trailing) {
-                    if state.isActive {
-                        Text(state.startedAt, style: .timer)
-                            .font(.system(size: 13, weight: .semibold, design: .monospaced))
-                            .monospacedDigit()
-                            .foregroundColor(accent)
-                            .padding(.trailing, 4)
-                    } else {
-                        Label {
-                            Text(state.isDone ? "Done" : "Failed")
-                                .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                        } icon: {
+                    Group {
+                        if state.isActive {
+                            Text(timerInterval: state.startedAt...state.startedAt.addingTimeInterval(599), countsDown: false)
+                                .font(.system(size: 14, weight: .semibold, design: .monospaced))
+                                .monospacedDigit()
+                                .foregroundColor(accent)
+                                .multilineTextAlignment(.trailing)
+                        } else {
                             Image(systemName: state.isDone ? "checkmark.circle.fill" : "xmark.circle.fill")
-                                .font(.system(size: 13, weight: .semibold))
+                                .font(.system(size: 24, weight: .semibold))
+                                .foregroundColor(accent)
                         }
-                        .foregroundColor(accent)
-                        .padding(.trailing, 4)
                     }
+                    .padding(.trailing, 8)
+                    .padding(.top, 6)
                 }
 
                 DynamicIslandExpandedRegion(.bottom) {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(state.title)
-                                .font(.system(size: 15, weight: .semibold, design: .monospaced))
-                                .foregroundColor(LiveTheme.text)
-                            Text(state.detail)
-                                .font(.system(size: 12, design: .monospaced))
-                                .foregroundColor(state.isDone ? accent : (state.isError ? LiveTheme.danger : LiveTheme.textMuted))
-                                .lineLimit(1)
-                        }
-                        Spacer()
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(context.attributes.hostName)
+                            .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                            .foregroundColor(LiveTheme.textMuted)
+                            .lineLimit(1)
+                        Text(state.title)
+                            .font(.system(size: 16, weight: .semibold, design: .monospaced))
+                            .foregroundColor(LiveTheme.text)
+                            .lineLimit(1)
+                        Text(state.detail)
+                            .font(.system(size: 12, design: .monospaced))
+                            .foregroundColor(state.isDone ? accent : (state.isError ? LiveTheme.danger : LiveTheme.textMuted))
+                            .lineLimit(1)
                     }
-                    .padding(.horizontal, 4)
-                    .padding(.top, 2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 8)
+                    .padding(.top, 4)
+                    .padding(.bottom, 2)
                 }
             } compactLeading: {
                 ZStack {
                     Circle()
                         .fill(accent.opacity(0.22))
                         .frame(width: 22, height: 22)
-                    Image(systemName: state.symbolName)
+                    Image(systemName: state.isError ? "exclamationmark.triangle.fill" : state.actionSymbolName)
                         .font(.system(size: 11.5, weight: .bold))
                         .foregroundColor(accent)
-                        .contentTransition(.symbolEffect(.replace))
                         .symbolEffect(.pulse, options: .repeating, isActive: state.isActive)
                 }
-                .padding(.leading, 2)
             } compactTrailing: {
                 if state.isActive {
-                    Text(state.startedAt, style: .timer)
-                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
+                    Text(timerInterval: state.startedAt...state.startedAt.addingTimeInterval(599), countsDown: false)
+                        .font(.system(size: 11.5, weight: .semibold, design: .monospaced))
                         .monospacedDigit()
                         .foregroundColor(accent)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .frame(width: 34, alignment: .trailing)
-                        .padding(.trailing, 2)
+                        .multilineTextAlignment(.trailing)
+                        .frame(maxWidth: 34, alignment: .trailing)
                 } else {
                     Image(systemName: state.isDone ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(.system(size: 15, weight: .semibold))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(accent)
-                        .padding(.trailing, 2)
                 }
             } minimal: {
-                Image(systemName: state.symbolName)
+                Image(systemName: state.isError ? "exclamationmark.triangle.fill" : state.actionSymbolName)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(accent)
-                    .contentTransition(.symbolEffect(.replace))
                     .symbolEffect(.pulse, options: .repeating, isActive: state.isActive)
             }
             .keylineTint(accent)

@@ -14,9 +14,8 @@ struct PowerActivityAttributes: ActivityAttributes {
         var isDone: Bool { phase == "done" }
         var isError: Bool { phase == "error" }
 
-        var symbolName: String {
-            if isDone { return "checkmark" }
-            if isError { return "exclamationmark.triangle.fill" }
+        /// Always returns the action's own icon (never turns into a checkmark).
+        var actionSymbolName: String {
             switch action {
             case "wake": return "bolt.fill"
             case "lock": return "lock.fill"
@@ -25,6 +24,12 @@ struct PowerActivityAttributes: ActivityAttributes {
             case "shutdown": return "power"
             default: return "desktopcomputer"
             }
+        }
+
+        var symbolName: String {
+            if isDone { return "checkmark" }
+            if isError { return "exclamationmark.triangle.fill" }
+            return actionSymbolName
         }
     }
 

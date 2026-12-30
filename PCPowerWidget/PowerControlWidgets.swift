@@ -4,15 +4,14 @@ import WidgetKit
 
 @available(iOS 18.0, *)
 struct WakeControlWidget: ControlWidget {
+    static let kind: String = "com.lng810.pcpower.control.wake"
+
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.lng810.pcpower.control.wake") {
+        StaticControlConfiguration(kind: Self.kind) {
             ControlWidgetButton(action: WakeControlIntent()) {
-                Label {
-                    Text("Wake PC")
-                } icon: {
-                    Image(systemName: "bolt.fill")
-                }
+                Label("Wake PC", systemImage: "bolt.fill")
             }
+            .tint(.green)
         }
         .displayName("Wake PC")
         .description("Send a Wake-on-LAN signal to turn on your PC.")
@@ -21,15 +20,14 @@ struct WakeControlWidget: ControlWidget {
 
 @available(iOS 18.0, *)
 struct SleepControlWidget: ControlWidget {
+    static let kind: String = "com.lng810.pcpower.control.sleep"
+
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.lng810.pcpower.control.sleep") {
+        StaticControlConfiguration(kind: Self.kind) {
             ControlWidgetButton(action: SleepControlIntent()) {
-                Label {
-                    Text("Sleep PC")
-                } icon: {
-                    Image(systemName: "moon.fill")
-                }
+                Label("Sleep PC", systemImage: "moon.fill")
             }
+            .tint(.indigo)
         }
         .displayName("Sleep PC")
         .description("Put your PC to sleep.")
@@ -38,15 +36,14 @@ struct SleepControlWidget: ControlWidget {
 
 @available(iOS 18.0, *)
 struct LockControlWidget: ControlWidget {
+    static let kind: String = "com.lng810.pcpower.control.lock"
+
     var body: some ControlWidgetConfiguration {
-        StaticControlConfiguration(kind: "com.lng810.pcpower.control.lock") {
+        StaticControlConfiguration(kind: Self.kind) {
             ControlWidgetButton(action: LockControlIntent()) {
-                Label {
-                    Text("Lock PC")
-                } icon: {
-                    Image(systemName: "lock.fill")
-                }
+                Label("Lock PC", systemImage: "lock.fill")
             }
+            .tint(.orange)
         }
         .displayName("Lock PC")
         .description("Lock your PC screen.")
