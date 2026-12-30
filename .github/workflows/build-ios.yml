@@ -5,12 +5,18 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
 
       - name: Select latest Xcode
         uses: maxim-lobanov/setup-xcode@v1
@@ -19,6 +25,19 @@ jobs:
 
       - name: Install XcodeGen
         run: brew install xcodegen
+
+      - name: Set build version
+        id: ver
+        run: |
+          VERSION="1.0.${{ github.run_number }}"
+          BUILD="${{ github.run_number }}"
+          TAG="v${VERSION}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "date=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+          sed -i '' "s/MARKETING_VERSION: \".*\"/MARKETING_VERSION: \"$VERSION\"/" project.yml
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \".*\"/CURRENT_PROJECT_VERSION: \"$BUILD\"/" project.yml
 
       - name: Generate Xcode project
         run: xcodegen generate
@@ -38,21 +57,101 @@ jobs:
             build
 
       - name: Package unsigned IPA
+        id: pkg
         run: |
           APP_PATH="build/Build/Products/Release-iphoneos/PCPower.app"
           if [ ! -d "$APP_PATH" ]; then
             echo "Built app not found at $APP_PATH"
             exit 1
           fi
-          rm -rf Payload PCPower-unsigned.ipa
+          rm -rf Payload PCPower.ipa
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
-          zip -r -9 PCPower-unsigned.ipa Payload
-          ls -lh PCPower-unsigned.ipa
+          zip -r -9 PCPower.ipa Payload
+          SIZE=$(stat -f%z PCPower.ipa)
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          ls -lh PCPower.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
           name: PCPower-unsigned-ipa
-          path: PCPower-unsigned.ipa
+          path: PCPower.ipa
           retention-days: 30
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.ver.outputs.tag }}"
+          VERSION="${{ steps.ver.outputs.version }}"
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          gh release create "$TAG" PCPower.ipa \
+            --title "PC Power $VERSION" \
+            --notes "$COMMIT_MSG" \
+            --latest || gh release upload "$TAG" PCPower.ipa --clobber
+
+      - name: Update AltStore source (apps.json)
+        run: |
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          version = "${{ steps.ver.outputs.version }}"
+          build = "${{ steps.ver.outputs.build }}"
+          tag = "${{ steps.ver.outputs.tag }}"
+          version_date = "${{ steps.ver.outputs.date }}"
+          size = int("${{ steps.pkg.outputs.size }}")
+          commit_msg = subprocess.check_output(["git", "log", "-1", "--pretty=%s"], text=True).strip()
+
+          download_url = f"https://github.com/{repo}/releases/download/{tag}/PCPower.ipa"
+          icon_url = f"https://raw.githubusercontent.com/{repo}/main/altstore-icon.png"
+
+          source = {
+              "name": "PC Power",
+              "identifier": "com.lng810.pcpower.source",
+              "subtitle": "Remote PC Power & Wake-on-LAN",
+              "description": "Auto-updating AltStore / SideStore source for the PC Power iOS app.",
+              "iconURL": icon_url,
+              "tintColor": "#10B981",
+              "apps": [
+                  {
+                      "name": "PC Power",
+                      "bundleIdentifier": "com.lng810.pcpower",
+                      "developerName": "lng810",
+                      "subtitle": "Wake, Lock, Sleep, Reboot & Shutdown",
+                      "localizedDescription": "Native SwiftUI companion app for the Raspberry Pi Wake-on-LAN & Remote Power relay.",
+                      "iconURL": icon_url,
+                      "tintColor": "#10B981",
+                      "category": "utilities",
+                      "versions": [
+                          {
+                              "version": version,
+                              "date": version_date,
+                              "localizedDescription": commit_msg,
+                              "downloadURL": download_url,
+                              "size": size,
+                              "minOSVersion": "17.0"
+                          }
+                      ],
+                      "appPermissions": {
+                          "entitlements": [],
+                          "privacy": {}
+                      }
+                  }
+              ],
+              "news": []
+          }
+
+          Path("apps.json").write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apps.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update AltStore apps.json to ${{ steps.ver.outputs.version }} [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi

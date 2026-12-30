@@ -13,8 +13,7 @@ struct ContentView: View {
                     .padding(.horizontal, 16)
                     .transition(.opacity)
             } else {
-                DashboardCardView(vm: vm)
-                    .padding(.horizontal, 16)
+                DashboardView(vm: vm)
                     .transition(.opacity)
             }
         }
@@ -26,26 +25,26 @@ struct ContentView: View {
     }
 }
 
-// MARK: - Main Tactical Hardware Dashboard Card
+// MARK: - Main Tactical Hardware Dashboard (Option 2 + 3 Blend)
 
-private struct DashboardCardView: View {
+private struct DashboardView: View {
     @ObservedObject var vm: PowerViewModel
 
     private let columns = [
-        GridItem(.flexible(), spacing: 8),
-        GridItem(.flexible(), spacing: 8)
+        GridItem(.flexible(), spacing: 10),
+        GridItem(.flexible(), spacing: 10)
     ]
 
     var body: some View {
         VStack(spacing: 0) {
-            // Header
+            // Top Bar
             HStack(spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "desktopcomputer")
                         .font(.system(size: 14, weight: .medium))
                         .foregroundColor(Theme.textMuted)
                     Text("DESKTOP-LOKOFB2")
-                        .font(.system(size: 13.5, weight: .semibold, design: .monospaced))
+                        .font(.system(size: 14, weight: .semibold, design: .monospaced))
                         .foregroundColor(Theme.text)
                         .lineLimit(1)
                         .minimumScaleFactor(0.85)
@@ -54,30 +53,34 @@ private struct DashboardCardView: View {
                 Spacer(minLength: 8)
 
                 Button {
-                    vm.manualRefresh()
-                } label: {
-                    StatusBadgeView(state: vm.badgeState)
-                }
-                .buttonStyle(.plain)
-
-                Button {
                     Haptics.impact(.light)
                     vm.showSettings = true
                 } label: {
                     Image(systemName: "gearshape")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 15, weight: .medium))
                         .foregroundColor(Theme.textMuted)
-                        .padding(4)
+                        .padding(6)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Connection settings")
             }
-            .padding(.bottom, 14)
+            .padding(.bottom, 16)
 
             DividerLine()
 
-            // Telemetry List
-            VStack(spacing: 7) {
+            // Large Power State Hero (tap to refresh)
+            Button {
+                vm.manualRefresh()
+            } label: {
+                HeroStatusView(state: vm.badgeState, latency: vm.latency)
+            }
+            .buttonStyle(.plain)
+            .padding(.vertical, 20)
+
+            DividerLine()
+
+            // Full Telemetry Block
+            VStack(spacing: 10) {
                 TelemetryRow(key: "Target IP", value: vm.targetIP)
                 TelemetryRow(key: "MAC Addr", value: vm.targetMAC)
                 TelemetryRow(
@@ -91,41 +94,56 @@ private struct DashboardCardView: View {
                 )
                 TelemetryRow(key: "Last Action", value: vm.formattedLastAction())
             }
-            .padding(.vertical, 14)
+            .padding(.vertical, 18)
 
             DividerLine()
 
-            // Primary Wake CTA
-            VStack(spacing: 8) {
+            Spacer(minLength: 16)
+
+            // Bottom Thumb Zone
+            VStack(spacing: 12) {
+                Group {
+                    if !vm.logText.isEmpty {
+                        LogLineView(text: vm.logText, tone: vm.logTone)
+                            .transition(.opacity)
+                    } else {
+                        Color.clear
+                    }
+                }
+                .frame(minHeight: 22)
+
                 Button {
                     vm.wake()
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: "bolt.fill")
-                            .font(.system(size: 12.5, weight: .semibold))
+                            .font(.system(size: 13.5, weight: .semibold))
                         Text("Wake My PC")
+                            .font(.system(size: 14.5, weight: .semibold))
                     }
+                    .padding(.vertical, 4)
                 }
                 .buttonStyle(PrimaryCTAButtonStyle())
                 .disabled(!vm.wakeEnabled)
 
-                // 2x2 Mechanical Power Controls
-                LazyVGrid(columns: columns, spacing: 8) {
+                // 2x2 Mechanical Power Controls (Stacked Icon + Label)
+                LazyVGrid(columns: columns, spacing: 10) {
                     ForEach(PowerAction.allCases) { action in
                         let isArmed = vm.armedAction == action
                         Button {
                             vm.handleTileTap(action)
                         } label: {
-                            HStack(spacing: 7) {
+                            VStack(spacing: 8) {
                                 Image(systemName: action.systemImage)
-                                    .font(.system(size: 13, weight: .medium))
+                                    .font(.system(size: 19, weight: .medium))
                                     .foregroundColor(tileIconColor(for: action, isArmed: isArmed))
                                 Text(isArmed ? action.confirmLabel : action.label)
-                                    .font(.system(size: 12.5, weight: .medium))
+                                    .font(.system(size: 13, weight: .medium))
                                     .foregroundColor(isArmed ? tileAccent(for: action) : Theme.text)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
                             }
+                            .padding(.vertical, 10)
                         }
                         .buttonStyle(
                             MechanicalTileButtonStyle(
@@ -137,25 +155,11 @@ private struct DashboardCardView: View {
                     }
                 }
             }
-            .padding(.top, 14)
-
-            // Inline Log Line
-            if !vm.logText.isEmpty {
-                LogLineView(text: vm.logText, tone: vm.logTone)
-                    .padding(.top, 12)
-                    .transition(.opacity)
-            }
+            .padding(.bottom, 12)
         }
-        .padding(18)
-        .frame(maxWidth: 380)
-        .background(
-            RoundedRectangle(cornerRadius: Theme.cardRadius)
-                .fill(Theme.cardBg)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: Theme.cardRadius)
-                .stroke(Theme.cardBorder, lineWidth: 1)
-        )
+        .padding(.horizontal, 20)
+        .padding(.top, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func tileAccent(for action: PowerAction) -> Color {
@@ -329,26 +333,53 @@ private struct TelemetryRow: View {
     }
 }
 
-private struct StatusBadgeView: View {
+private struct HeroStatusView: View {
     let state: BadgeState
+    let latency: Double?
     @State private var pulse = false
 
     var body: some View {
-        HStack(spacing: 6) {
-            Circle()
-                .fill(dotColor)
-                .frame(width: 7, height: 7)
-                .opacity(isPulsing ? (pulse ? 0.4 : 1.0) : 1.0)
-                .animation(
-                    isPulsing
-                        ? .easeInOut(duration: 0.75).repeatForever(autoreverses: true)
-                        : .default,
-                    value: pulse
-                )
-            Text(labelText)
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                .foregroundColor(textColor)
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("POWER STATE")
+                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                    .foregroundColor(Theme.textMuted)
+                    .kerning(0.8)
+
+                HStack(spacing: 10) {
+                    Circle()
+                        .fill(dotColor)
+                        .frame(width: 11, height: 11)
+                        .opacity(isPulsing ? (pulse ? 0.35 : 1.0) : 1.0)
+                        .animation(
+                            isPulsing
+                                ? .easeInOut(duration: 0.75).repeatForever(autoreverses: true)
+                                : .default,
+                            value: pulse
+                        )
+                    Text(labelText)
+                        .font(.system(size: 28, weight: .semibold, design: .monospaced))
+                        .foregroundColor(textColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                }
+            }
+
+            Spacer(minLength: 8)
+
+            VStack(alignment: .trailing, spacing: 6) {
+                Text("RELAY")
+                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                    .foregroundColor(Theme.textMuted)
+                    .kerning(0.8)
+
+                Text(latency.map { String(format: "%.1f ms", $0) } ?? "—")
+                    .font(.system(size: 14, weight: .medium, design: .monospaced))
+                    .monospacedDigit()
+                    .foregroundColor(latency == nil ? Theme.textMuted : Theme.textDim)
+            }
         }
+        .contentShape(Rectangle())
         .onAppear {
             pulse = isPulsing
         }
@@ -374,7 +405,7 @@ private struct StatusBadgeView: View {
         switch state {
         case .online: return Theme.text
         case .transitioning: return Theme.warning
-        case .offline, .unreachable, .checking: return Theme.textMuted
+        case .offline, .unreachable, .checking: return Theme.textDim
         }
     }
 
@@ -392,12 +423,20 @@ private struct StatusBadgeView: View {
 private struct LogLineView: View {
     let text: String
     let tone: LogTone
+    @State private var pulse = false
 
     var body: some View {
         HStack(spacing: 7) {
             Circle()
                 .fill(color)
                 .frame(width: 6, height: 6)
+                .opacity(isPulsing ? (pulse ? 0.4 : 1.0) : 1.0)
+                .animation(
+                    isPulsing
+                        ? .easeInOut(duration: 0.75).repeatForever(autoreverses: true)
+                        : .default,
+                    value: pulse
+                )
             Text(text)
                 .font(.system(size: 11.5, design: .monospaced))
                 .monospacedDigit()
@@ -406,6 +445,16 @@ private struct LogLineView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
+        .onAppear {
+            pulse = isPulsing
+        }
+        .onChange(of: tone) { _, _ in
+            pulse = isPulsing
+        }
+    }
+
+    private var isPulsing: Bool {
+        tone == .pending
     }
 
     private var color: Color {

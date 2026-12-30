@@ -3,17 +3,23 @@
 Native SwiftUI companion app for the Raspberry Pi Wake-on-LAN & Remote Power relay (`https://wake.lng810.com`).
 
 ## Features
-- Tactical Hardware Utility UI matching `UI_DESIGN_SYSTEM.md`
+- Option 2 + 3 blend Tactical Hardware UI (large power state hero + full 5-row telemetry + bottom thumb zone)
+- Ultra-minimal iOS 18+ themeable app icon (**Light**, **Dark**, and **Tinted**)
 - Keychain-backed device pairing (zero hardcoded secrets)
-- Live ICMP status, latency, RDP port `3389` readiness, and last action telemetry
-- **Wake My PC** primary action (auto-disabled when online)
-- **Lock**, **Sleep**, **Reboot**, and **Shutdown** mechanical tiles with 3-second two-tap arming on Sleep/Reboot/Shutdown
-- Native iOS haptics and smooth 1 Hz transition polling
-- Built automatically as an unsigned `.ipa` via GitHub Actions (`macos-latest` + `xcodegen`)
+- Single-tap **Lock** and **Sleep**; 3-second two-tap confirmation on **Reboot** and **Shutdown**
+- Pulsing amber transition status badge and pending log dot with smooth 1 Hz elapsed ticker
+- Native iOS haptics and automatic foreground refresh
 
-## Getting the IPA
-1. Go to the **Actions** tab on GitHub.
-2. Open the latest **Build Unsigned iOS IPA** run.
-3. Download the `PCPower-unsigned-ipa` artifact and unzip `PCPower-unsigned.ipa`.
-4. Sign it with your certificate and install on your iPhone.
-5. On first launch, enter your relay URL (`https://wake.lng810.com`) and device pairing token.
+## Auto-Updating AltStore / SideStore Source
+Add this source URL in AltStore, SideStore, Feather, or any AltStore-compatible signer:
+
+```
+https://raw.githubusercontent.com/lng810/pc-power-ios/main/apps.json
+```
+
+Every push to `main` automatically builds a new versioned unsigned `.ipa`, publishes a GitHub Release (`v1.0.<run_number>`), and updates `apps.json`.
+
+## First Launch
+1. Open **PC Power**.
+2. Keep the relay URL `https://wake.lng810.com`.
+3. Paste your master device pairing token and tap **Pair Device**.

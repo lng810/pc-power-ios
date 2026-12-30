@@ -76,8 +76,8 @@ enum PowerAction: String, CaseIterable, Identifiable {
 
     var requiresArming: Bool {
         switch self {
-        case .lock: return false
-        case .sleep, .reboot, .shutdown: return true
+        case .lock, .sleep: return false
+        case .reboot, .shutdown: return true
         }
     }
 
