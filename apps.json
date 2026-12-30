@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.8",
-          "date": "2026-12-30T00:57:24Z",
-          "localizedDescription": "Add Dynamic Island & Live Activity with pulsing action icons and checkmark completion",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.8/PCPower.ipa",
-          "size": 463081,
+          "version": "1.0.9",
+          "date": "2026-12-30T01:12:42Z",
+          "localizedDescription": "Fix blank widget by making AppIntent parameters non-optional",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.9/PCPower.ipa",
+          "size": 463032,
           "minOSVersion": "17.0"
         }
       ],
