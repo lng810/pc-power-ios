@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.7",
-          "date": "2026-12-30T00:55:00Z",
-          "localizedDescription": "Fix widget pairing (Edit Widget override) and Clear/Tinted glass button theming",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.7/PCPower.ipa",
-          "size": 413288,
+          "version": "1.0.8",
+          "date": "2026-12-30T00:57:24Z",
+          "localizedDescription": "Add Dynamic Island & Live Activity with pulsing action icons and checkmark completion",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.8/PCPower.ipa",
+          "size": 463081,
           "minOSVersion": "17.0"
         }
       ],
