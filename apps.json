@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.5",
-          "date": "2026-12-30T00:45:15Z",
-          "localizedDescription": "Native UI polish: arming countdown bar, rolling numbers, OLED glow, continuous corners",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.5/PCPower.ipa",
-          "size": 297319,
+          "version": "1.0.6",
+          "date": "2026-12-30T00:50:46Z",
+          "localizedDescription": "Add interactive Home Screen widgets (1x1, 1x2, 2x2) with double-tap Shutdown & Reboot",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.6/PCPower.ipa",
+          "size": 403630,
           "minOSVersion": "17.0"
         }
       ],
