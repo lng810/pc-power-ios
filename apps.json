@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.24",
-          "date": "2026-12-30T18:38:22Z",
-          "localizedDescription": "Group 1x1 widget header and fill action button height",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.24/PCPower.ipa",
-          "size": 662251,
+          "version": "1.0.26",
+          "date": "2026-12-30T18:41:02Z",
+          "localizedDescription": "Serialize CI builds to avoid apps.json push conflicts",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.26/PCPower.ipa",
+          "size": 662209,
           "minOSVersion": "17.0"
         }
       ],
