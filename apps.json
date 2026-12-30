@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.4",
-          "date": "2026-12-30T00:37:05Z",
-          "localizedDescription": "Match Connection Settings & Pairing screen to full-screen Option 2+3 layout",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.4/PCPower.ipa",
-          "size": 289049,
+          "version": "1.0.5",
+          "date": "2026-12-30T00:45:15Z",
+          "localizedDescription": "Native UI polish: arming countdown bar, rolling numbers, OLED glow, continuous corners",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.5/PCPower.ipa",
+          "size": 297319,
           "minOSVersion": "17.0"
         }
       ],
