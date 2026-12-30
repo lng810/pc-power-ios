@@ -4,6 +4,12 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.21] - 2026-12-30
+* **Control Center Plain `AppIntent` Fix (`PowerControlWidgets.swift`, `Shared/PowerWidgetIntents.swift`)**:
+  * Switched Wake, Sleep, and Lock Control Center buttons from shared `LiveActivityIntent`s to dedicated plain `AppIntent`s (`WakeCCIntent`, `SleepCCIntent`, `LockCCIntent`) inside `PCPowerWidget/`, removing `.tint(...)` inside the `StaticControlConfiguration` closure so iOS 27 Liquid Glass renders the SF Symbols and executes taps cleanly.
+* **Deprecation Cleanup (`PCShortcuts.swift`)**:
+  * Updated `requestConfirmation(result:)` calls on Reboot and Shutdown Siri intents to `requestConfirmation(dialog:)`.
+
 ## [1.0.20] - 2026-12-30
 * **Expanded Dynamic Island Alignment Fix (`PowerLiveActivity.swift`)**:
   * Moved `hostName`, `title`, and `detail` into the full-width `.bottom` region so nothing clips or collides with the TrueDepth pill, keeping only the circular icon in `.leading` and the timer / status icon in `.trailing`.

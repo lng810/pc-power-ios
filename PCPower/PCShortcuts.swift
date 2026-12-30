@@ -381,9 +381,7 @@ struct RebootPCIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await requestConfirmation(
-            result: .result(dialog: "Are you sure you want to restart your PC?")
-        )
+        try await requestConfirmation(dialog: "Are you sure you want to restart your PC?")
         let res = await PCSiriAPI.sendAction("reboot", successDialog: "Restarting your PC. Tracking progress in Dynamic Island.")
         return .result(dialog: IntentDialog(stringLiteral: res.dialog))
     }
@@ -395,9 +393,7 @@ struct ShutdownPCIntent: AppIntent {
     static var openAppWhenRun: Bool = false
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
-        try await requestConfirmation(
-            result: .result(dialog: "Are you sure you want to shut down your PC?")
-        )
+        try await requestConfirmation(dialog: "Are you sure you want to shut down your PC?")
         let res = await PCSiriAPI.sendAction("shutdown", successDialog: "Shutting down your PC. Tracking progress in Dynamic Island.")
         return .result(dialog: IntentDialog(stringLiteral: res.dialog))
     }

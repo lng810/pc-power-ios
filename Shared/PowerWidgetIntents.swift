@@ -308,38 +308,3 @@ struct PowerActionIntent: LiveActivityIntent {
         return .result()
     }
 }
-
-// MARK: - Zero-Parameter Intents for iOS 18 Control Center & Lock Screen
-
-struct WakeControlIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "Wake PC Control"
-    static var openAppWhenRun: Bool = false
-
-    func perform() async throws -> some IntentResult {
-        SharedStore.clearArm()
-        await WidgetActionRunner.runPowerAction("wake")
-        return .result()
-    }
-}
-
-struct SleepControlIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "Sleep PC Control"
-    static var openAppWhenRun: Bool = false
-
-    func perform() async throws -> some IntentResult {
-        SharedStore.clearArm()
-        await WidgetActionRunner.runPowerAction("sleep")
-        return .result()
-    }
-}
-
-struct LockControlIntent: LiveActivityIntent {
-    static var title: LocalizedStringResource = "Lock PC Control"
-    static var openAppWhenRun: Bool = false
-
-    func perform() async throws -> some IntentResult {
-        SharedStore.clearArm()
-        await WidgetActionRunner.runPowerAction("lock")
-        return .result()
-    }
-}
