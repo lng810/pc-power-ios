@@ -8,6 +8,9 @@ struct PCPowerApp: App {
         WindowGroup {
             ContentView(vm: vm)
                 .preferredColorScheme(.dark)
+                .task {
+                    PCAppShortcuts.updateAppShortcutParameters()
+                }
         }
     }
 }
