@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import WidgetKit
 
 @MainActor
 final class PowerViewModel: ObservableObject {
@@ -37,6 +38,7 @@ final class PowerViewModel: ObservableObject {
     private var isChecking: Bool = false
     private var consecutiveFailures: Int = 0
     private var activeTransition: String?
+    private var lastWidgetFingerprint: String = ""
 
     private let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
@@ -70,8 +72,11 @@ final class PowerViewModel: ObservableObject {
         deviceToken = savedToken
         isPaired = !savedToken.isEmpty
         if isPaired {
+            SharedStore.saveCredentials(url: savedURL, token: savedToken)
             startPolling()
             Task { await checkStatus(showCheckingIfInitial: true) }
+        } else {
+            SharedStore.clearCredentials()
         }
     }
 
@@ -98,6 +103,7 @@ final class PowerViewModel: ObservableObject {
             let status = try await fetchStatus(baseURL: cleanedURL, token: cleanedToken)
             KeychainStore.save(cleanedURL, forKey: KeychainStore.serverURLKey)
             KeychainStore.save(cleanedToken, forKey: KeychainStore.deviceTokenKey)
+            SharedStore.saveCredentials(url: cleanedURL, token: cleanedToken)
             serverURL = cleanedURL
             deviceToken = cleanedToken
             isPaired = true
@@ -119,6 +125,8 @@ final class PowerViewModel: ObservableObject {
         stopPolling()
         cancelTransition()
         KeychainStore.clearAll()
+        SharedStore.clearCredentials()
+        WidgetCenter.shared.reloadTimelines(ofKind: SharedConfig.widgetKind)
         deviceToken = ""
         isPaired = false
         showSettings = false
@@ -204,6 +212,26 @@ final class PowerViewModel: ObservableObject {
         if let ip = status.targetIP, !ip.isEmpty { targetIP = ip }
         if let mac = status.targetMAC, !mac.isEmpty { targetMAC = mac }
         if let action = status.lastAction { lastAction = action }
+
+        let lastActionText = lastAction.map {
+            SharedStore.formatRelativeAction(action: $0.action, timestamp: $0.timestamp)
+        } ?? "—"
+        SharedStore.saveSnapshot(
+            WidgetSnapshot(
+                isPaired: isPaired,
+                online: isOnline,
+                powerState: powerState,
+                latency: latency,
+                targetIP: targetIP,
+                lastActionText: lastActionText,
+                updatedAt: Date().timeIntervalSince1970
+            )
+        )
+        let fingerprint = "\(isPaired)|\(isOnline)|\(powerState)|\(lastAction?.action ?? "")|\(lastAction?.timestamp ?? 0)"
+        if fingerprint != lastWidgetFingerprint {
+            lastWidgetFingerprint = fingerprint
+            WidgetCenter.shared.reloadTimelines(ofKind: SharedConfig.widgetKind)
+        }
 
         if activeTransition == nil {
             if status.online {

@@ -4,6 +4,12 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.6] - 2026-12-30
+* **Interactive Home Screen Widgets (`PCPowerWidget`)**:
+  * Added WidgetKit extension supporting **`systemSmall` (`1×1`)**, **`systemMedium` (`1×2`)**, and **`systemLarge` (`2×2`)** sizes using shared App Group (`group.com.lng810.pcpower`).
+  * Icon-only buttons across all sizes (`bolt.fill`, `moon`, `power`, `lock`, `arrow.clockwise`), hostname (`DESKTOP-LOKOFB2`) shown on every size, clean `Online` / `Asleep` / `Shut Down` / `Offline` status (no `RDP Ready` clutter).
+  * **Double-tap confirmation** (5-second arm window) on both **Reboot** and **Shutdown** right inside the widget, switching the armed button to a highlighted border and `checkmark` icon.
+
 ## [1.0.5] - 2026-12-30
 * **Native UI Polish**:
   * **Arming Countdown Bar**: Added `ArmCountdownBar` along the bottom edge of armed `Reboot` and `Shutdown` tiles that visually drains over the 3-second confirmation window (`PowerViewModel.armDuration`).
