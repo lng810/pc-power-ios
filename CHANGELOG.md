@@ -4,6 +4,14 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.22] - 2026-12-30
+* **1×2 (`systemMedium`) Widget Vertical Fill (`PCPowerWidget.swift`)**:
+  * Removed centered `VStack` floating in `MediumWidgetView`, anchoring the status header at the top with a `Spacer(minLength: 12)` and full-height icon buttons (`fillHeight: true`, `iconSize: 17`) so empty dead space above and below the UI is eliminated.
+* **Dynamic Island Auto-Dismiss Reliability (`PowerViewModel.swift`, `PowerWidgetIntents.swift`, `PCPowerApp.swift`, `PCShortcuts.swift`)**:
+  * Wrapped the 4.5s checkmark hold + `activity.end(..., dismissalPolicy: .immediate)` sequence in `UIApplication.beginBackgroundTask` for both in-app actions and widget `LiveActivityIntent` actions (via an app-extension-safe `WidgetActionRunner.backgroundTaskRunner` hook registered in `PCPowerApp.init()`), preventing iOS from suspending the app before the checkmark is dismissed.
+  * Updated `PCShortcuts.swift` (`endLiveActivity`) to match the `update` → `sleep(4.5s)` → `end(.immediate)` pattern instead of `.after(dismissAt)`.
+  * Added `cleanupStaleLiveActivities()` on foreground resume (`handleScenePhase(.active)`) as a safety net to clear any lingering completed activity.
+
 ## [1.0.21] - 2026-12-30
 * **Control Center Plain `AppIntent` Fix (`PowerControlWidgets.swift`, `Shared/PowerWidgetIntents.swift`)**:
   * Switched Wake, Sleep, and Lock Control Center buttons from shared `LiveActivityIntent`s to dedicated plain `AppIntent`s (`WakeCCIntent`, `SleepCCIntent`, `LockCCIntent`) inside `PCPowerWidget/`, removing `.tint(...)` inside the `StaticControlConfiguration` closure so iOS 27 Liquid Glass renders the SF Symbols and executes taps cleanly.

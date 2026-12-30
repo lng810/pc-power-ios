@@ -6,6 +6,10 @@ import WidgetKit
 // MARK: - Shared Live Activity & Status Polling Helper (App + Widget Safe)
 
 enum WidgetActionRunner {
+    /// Registered by the main app (`PCPowerApp`) to wrap Live Activity dismissal in
+    /// `UIApplication.beginBackgroundTask` without importing UIKit into `Shared/`.
+    static var backgroundTaskRunner: ((String, @escaping @Sendable () async -> Void) async -> Void)?
+
     private struct ActionResponse: Decodable {
         let success: Bool
         let message: String?
@@ -88,8 +92,16 @@ enum WidgetActionRunner {
         )
         let finalContent = ActivityContent(state: state, staleDate: nil)
         await activity.update(finalContent)
-        try? await Task.sleep(nanoseconds: 4_500_000_000)
-        await activity.end(finalContent, dismissalPolicy: .immediate)
+
+        let holdAndEnd: @Sendable () async -> Void = {
+            try? await Task.sleep(nanoseconds: 4_500_000_000)
+            await activity.end(finalContent, dismissalPolicy: .immediate)
+        }
+        if let runner = backgroundTaskRunner {
+            await runner("PCPowerWidgetDismiss", holdAndEnd)
+        } else {
+            await holdAndEnd()
+        }
     }
 
     private static func fetchRawStatus(creds: (url: String, token: String)) async -> StatusResponse? {

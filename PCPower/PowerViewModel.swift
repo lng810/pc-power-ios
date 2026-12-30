@@ -1,6 +1,7 @@
 import ActivityKit
 import Foundation
 import SwiftUI
+import UIKit
 import WidgetKit
 
 @MainActor
@@ -147,6 +148,7 @@ final class PowerViewModel: ObservableObject {
         switch phase {
         case .active:
             startPolling()
+            cleanupStaleLiveActivities()
             if activeTransition == nil {
                 consecutiveFailures = 0
                 Task { await checkStatus(showCheckingIfInitial: false) }
@@ -510,6 +512,14 @@ final class PowerViewModel: ObservableObject {
         }
     }
 
+    private func cleanupStaleLiveActivities() {
+        for activity in Activity<PowerActivityAttributes>.activities where activity.content.state.phase != "active" {
+            Task {
+                await activity.end(nil, dismissalPolicy: .immediate)
+            }
+        }
+    }
+
     private func completeLiveActivity(action: String, title: String, detail: String, phase: String) {
         guard let activity = currentActivity else { return }
         let startedAt = activity.content.state.startedAt
@@ -523,6 +533,16 @@ final class PowerViewModel: ObservableObject {
         )
         currentActivity = nil
         Task {
+            var bgTaskId: UIBackgroundTaskIdentifier = .invalid
+            bgTaskId = UIApplication.shared.beginBackgroundTask(withName: "PCPowerCompleteLiveActivity") {
+                UIApplication.shared.endBackgroundTask(bgTaskId)
+                bgTaskId = .invalid
+            }
+            defer {
+                if bgTaskId != .invalid {
+                    UIApplication.shared.endBackgroundTask(bgTaskId)
+                }
+            }
             let finalContent = ActivityContent(state: state, staleDate: nil)
             await activity.update(finalContent)
             try? await Task.sleep(nanoseconds: 4_500_000_000)

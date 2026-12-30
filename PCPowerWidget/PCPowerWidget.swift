@@ -174,17 +174,17 @@ private struct MediumWidgetView: View {
     private var isFullColor: Bool { renderingMode == .fullColor }
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 0) {
             HStack(alignment: .center, spacing: 8) {
-                VStack(alignment: .leading, spacing: 5) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text(SharedConfig.hostName)
-                        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                        .font(.system(size: 11, weight: .medium, design: .monospaced))
                         .foregroundColor(isFullColor ? WidgetTheme.textMuted : .secondary)
                         .lineLimit(1)
-                    HStack(spacing: 7) {
-                        StatusDot(snapshot: snap, size: 10)
+                    HStack(spacing: 8) {
+                        StatusDot(snapshot: snap, size: 11)
                         Text(snap.isPaired ? snap.statusLabel : "Open app to pair")
-                            .font(.system(size: snap.isPaired ? 18 : 15, weight: .semibold, design: .monospaced))
+                            .font(.system(size: snap.isPaired ? 19 : 15.5, weight: .semibold, design: .monospaced))
                             .foregroundColor(isFullColor ? (snap.online ? WidgetTheme.text : WidgetTheme.textDim) : .primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -192,14 +192,16 @@ private struct MediumWidgetView: View {
                 }
                 Spacer(minLength: 6)
                 Text(snap.latencyFullText)
-                    .font(.system(size: 12, weight: .medium, design: .monospaced))
+                    .font(.system(size: 12.5, weight: .medium, design: .monospaced))
                     .monospacedDigit()
                     .foregroundColor(isFullColor ? (snap.online ? WidgetTheme.textDim : WidgetTheme.textMuted) : .secondary)
             }
-            .padding(.bottom, 10)
+            .padding(.bottom, 12)
             .overlay(alignment: .bottom) {
                 Hairline()
             }
+
+            Spacer(minLength: 12)
 
             HStack(spacing: 8) {
                 WidgetIconButton(
@@ -208,7 +210,8 @@ private struct MediumWidgetView: View {
                     isPrimary: snap.isPaired && !snap.online,
                     isEnabled: snap.isPaired && !snap.online,
                     tint: snap.isPaired && !snap.online ? WidgetTheme.bg : WidgetTheme.textMuted,
-                    verticalPadding: 11
+                    iconSize: 17,
+                    fillHeight: true
                 )
                 WidgetIconButton(
                     systemImage: "moon",
@@ -216,7 +219,8 @@ private struct MediumWidgetView: View {
                     isPrimary: false,
                     isEnabled: snap.isPaired && snap.online,
                     tint: WidgetTheme.text,
-                    verticalPadding: 11
+                    iconSize: 17,
+                    fillHeight: true
                 )
                 WidgetIconButton(
                     systemImage: entry.armedAction == "shutdown" ? "checkmark" : "power",
@@ -225,12 +229,12 @@ private struct MediumWidgetView: View {
                     isEnabled: snap.isPaired && snap.online,
                     isArmed: entry.armedAction == "shutdown",
                     tint: WidgetTheme.danger,
-                    verticalPadding: 11
+                    iconSize: 17,
+                    fillHeight: true
                 )
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .padding(.horizontal, 2)
+        .padding(2)
     }
 }
 
@@ -419,6 +423,8 @@ private struct WidgetIconButton: View {
     var isArmed: Bool = false
     var tint: Color = WidgetTheme.text
     var verticalPadding: CGFloat = 9
+    var iconSize: CGFloat = 15
+    var fillHeight: Bool = false
 
     var body: some View {
         let isFullColor = renderingMode == .fullColor
@@ -459,10 +465,10 @@ private struct WidgetIconButton: View {
 
         Button(intent: PowerActionIntent(action: action)) {
             Image(systemName: systemImage)
-                .font(.system(size: 15, weight: isPrimary || isArmed ? .semibold : .medium))
+                .font(.system(size: iconSize, weight: isPrimary || isArmed ? .semibold : .medium))
                 .foregroundColor(iconColor)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, verticalPadding)
+                .frame(maxWidth: .infinity, maxHeight: fillHeight ? .infinity : nil)
+                .padding(.vertical, fillHeight ? 0 : verticalPadding)
                 .background(shape.fill(fill))
                 .overlay(shape.stroke(stroke, lineWidth: isArmed ? 1.5 : 1))
                 .opacity(isEnabled ? 1.0 : (isFullColor ? 0.42 : 0.45))
