@@ -4,6 +4,10 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.11] - 2026-12-30
+* **Dynamic App Group Auto-Detection**: `SharedStore` now reads `embedded.mobileprovision` at runtime to discover the first valid `com.apple.security.application-groups` container assigned by the signer (zero hardcoded private group IDs in the public repo).
+* **Restored `StaticConfiguration`**: Reverted from `AppIntentConfiguration` back to `StaticConfiguration` (which reliably renders across sideloaded builds in Light, Dark, Clear, and Tinted modes) while keeping the Clear/Tinted translucent glass button fix intact.
+
 ## [1.0.10] - 2026-12-30
 * **Widget Stability & Diagnostics**:
   * Only call `UserDefaults(suiteName:)` when `SharedStore.isAppGroupAvailable` is true (prevents CFPrefs stalls when signers strip App Group entitlements).

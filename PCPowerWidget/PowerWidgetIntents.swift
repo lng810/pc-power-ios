@@ -2,17 +2,6 @@ import AppIntents
 import Foundation
 import WidgetKit
 
-struct PCPowerWidgetConfigIntent: WidgetConfigurationIntent {
-    static var title: LocalizedStringResource = "PC Power Settings"
-    static var description = IntentDescription("Enter your Relay URL and Device Token to pair this widget.")
-
-    @Parameter(title: "Relay URL", default: "https://wake.lng810.com")
-    var relayURL: String
-
-    @Parameter(title: "Device Token", default: "")
-    var deviceToken: String
-}
-
 struct PowerActionIntent: AppIntent {
     static var title: LocalizedStringResource = "PC Power Action"
     static var description = IntentDescription("Send a Wake, Lock, Sleep, Reboot, or Shutdown command to your PC.")
@@ -21,34 +10,24 @@ struct PowerActionIntent: AppIntent {
     @Parameter(title: "Action", default: "refresh")
     var action: String
 
-    @Parameter(title: "Relay URL", default: "")
-    var overrideURL: String
-
-    @Parameter(title: "Device Token", default: "")
-    var overrideToken: String
-
     init() {
         self.action = "refresh"
-        self.overrideURL = ""
-        self.overrideToken = ""
     }
 
-    init(action: String, overrideURL: String = "", overrideToken: String = "") {
+    init(action: String) {
         self.action = action
-        self.overrideURL = overrideURL
-        self.overrideToken = overrideToken
     }
 
     func perform() async throws -> some IntentResult {
         switch action {
         case "refresh":
             SharedStore.clearArm()
-            _ = await WidgetAPI.fetchSnapshot(overrideURL: overrideURL, overrideToken: overrideToken)
+            _ = await WidgetAPI.fetchSnapshot()
 
         case "reboot", "shutdown":
             if SharedStore.isArmed(action) {
                 SharedStore.clearArm()
-                let ok = await WidgetAPI.sendAction(action, overrideURL: overrideURL, overrideToken: overrideToken)
+                let ok = await WidgetAPI.sendAction(action)
                 if ok {
                     var snap = SharedStore.loadSnapshot()
                     snap.isPaired = true
@@ -65,7 +44,7 @@ struct PowerActionIntent: AppIntent {
 
         case "wake":
             SharedStore.clearArm()
-            let ok = await WidgetAPI.sendAction("wake", overrideURL: overrideURL, overrideToken: overrideToken)
+            let ok = await WidgetAPI.sendAction("wake")
             if ok {
                 var snap = SharedStore.loadSnapshot()
                 snap.isPaired = true
@@ -79,7 +58,7 @@ struct PowerActionIntent: AppIntent {
 
         case "sleep":
             SharedStore.clearArm()
-            let ok = await WidgetAPI.sendAction("sleep", overrideURL: overrideURL, overrideToken: overrideToken)
+            let ok = await WidgetAPI.sendAction("sleep")
             if ok {
                 var snap = SharedStore.loadSnapshot()
                 snap.isPaired = true
@@ -93,7 +72,7 @@ struct PowerActionIntent: AppIntent {
 
         case "lock":
             SharedStore.clearArm()
-            let ok = await WidgetAPI.sendAction("lock", overrideURL: overrideURL, overrideToken: overrideToken)
+            let ok = await WidgetAPI.sendAction("lock")
             if ok {
                 var snap = SharedStore.loadSnapshot()
                 snap.isPaired = true
@@ -104,7 +83,7 @@ struct PowerActionIntent: AppIntent {
 
         default:
             SharedStore.clearArm()
-            _ = await WidgetAPI.fetchSnapshot(overrideURL: overrideURL, overrideToken: overrideToken)
+            _ = await WidgetAPI.fetchSnapshot()
         }
 
         WidgetCenter.shared.reloadTimelines(ofKind: SharedConfig.widgetKind)

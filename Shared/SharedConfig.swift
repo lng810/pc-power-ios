@@ -1,7 +1,7 @@
 import Foundation
 
 enum SharedConfig {
-    static let appGroup = "group.com.lng810.pcpower"
+    static let fallbackAppGroup = "group.com.lng810.pcpower"
     static let widgetKind = "PCPowerWidget"
     static let hostName = "DESKTOP-LOKOFB2"
     static let armDuration: TimeInterval = 5.0
@@ -82,15 +82,62 @@ enum SharedStore {
     private static let armedActionKey = "shared_armed_action"
     private static let armedUntilKey = "shared_armed_until"
 
+    /// Dynamically discovers the first valid App Group entitlement embedded in the signed app/extension
+    /// so sharing works with any certificate or signer without hardcoding private group IDs.
+    static let activeAppGroup: String? = {
+        var candidates: [String] = [SharedConfig.fallbackAppGroup]
+        candidates.append(contentsOf: readEmbeddedAppGroups(from: Bundle.main.bundleURL))
+        if Bundle.main.bundleURL.pathExtension == "appex" {
+            let appURL = Bundle.main.bundleURL
+                .deletingLastPathComponent() // PlugIns
+                .deletingLastPathComponent() // .app
+            candidates.append(contentsOf: readEmbeddedAppGroups(from: appURL))
+        }
+
+        var seen = Set<String>()
+        for group in candidates where seen.insert(group).inserted {
+            if FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) != nil {
+                return group
+            }
+        }
+        return nil
+    }()
+
     static var isAppGroupAvailable: Bool {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedConfig.appGroup) != nil
+        activeAppGroup != nil
     }
 
     private static var defaults: UserDefaults {
-        if isAppGroupAvailable, let shared = UserDefaults(suiteName: SharedConfig.appGroup) {
+        if let group = activeAppGroup, let shared = UserDefaults(suiteName: group) {
             return shared
         }
         return .standard
+    }
+
+    private static func readEmbeddedAppGroups(from bundleURL: URL) -> [String] {
+        let profileURL = bundleURL.appendingPathComponent("embedded.mobileprovision")
+        guard let data = try? Data(contentsOf: profileURL),
+              let raw = String(data: data, encoding: .isoLatin1),
+              let xmlStart = raw.range(of: "<?xml"),
+              let xmlEnd = raw.range(of: "</plist>") else {
+            return []
+        }
+        let xml = String(raw[xmlStart.lowerBound..<xmlEnd.upperBound])
+        guard let keyRange = xml.range(of: "<key>com.apple.security.application-groups</key>"),
+              let arrayStart = xml.range(of: "<array>", range: keyRange.upperBound..<xml.endIndex),
+              let arrayEnd = xml.range(of: "</array>", range: arrayStart.upperBound..<xml.endIndex) else {
+            return []
+        }
+        let slice = String(xml[arrayStart.upperBound..<arrayEnd.lowerBound])
+        guard let regex = try? NSRegularExpression(pattern: "<string>([^<]+)</string>") else {
+            return []
+        }
+        let nsSlice = slice as NSString
+        return regex.matches(in: slice, range: NSRange(location: 0, length: nsSlice.length)).compactMap { match in
+            guard match.numberOfRanges > 1 else { return nil }
+            let val = nsSlice.substring(with: match.range(at: 1)).trimmingCharacters(in: .whitespacesAndNewlines)
+            return val.isEmpty ? nil : val
+        }
     }
 
     static func saveCredentials(url: String, token: String) {
@@ -198,23 +245,13 @@ enum WidgetAPI {
         }
     }
 
-    static func resolveCredentials(overrideURL: String?, overrideToken: String?) -> (url: String, token: String) {
-        let cleanToken = (overrideToken ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        let cleanURL = (overrideURL ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !cleanToken.isEmpty {
-            let resolvedURL = cleanURL.isEmpty ? SharedConfig.defaultServerURL : cleanURL
-            return (resolvedURL, cleanToken)
-        }
-        return SharedStore.loadCredentials()
-    }
-
     private struct LastActionPayload: Decodable {
         let action: String
         let timestamp: TimeInterval
     }
 
-    static func fetchSnapshot(overrideURL: String? = nil, overrideToken: String? = nil) async -> WidgetSnapshot {
-        let creds = resolveCredentials(overrideURL: overrideURL, overrideToken: overrideToken)
+    static func fetchSnapshot() async -> WidgetSnapshot {
+        let creds = SharedStore.loadCredentials()
         guard !creds.token.isEmpty else {
             let unconfigured = WidgetSnapshot.unconfigured
             SharedStore.saveSnapshot(unconfigured)
@@ -281,8 +318,8 @@ enum WidgetAPI {
     }
 
     @discardableResult
-    static func sendAction(_ action: String, overrideURL: String? = nil, overrideToken: String? = nil) async -> Bool {
-        let creds = resolveCredentials(overrideURL: overrideURL, overrideToken: overrideToken)
+    static func sendAction(_ action: String) async -> Bool {
+        let creds = SharedStore.loadCredentials()
         guard !creds.token.isEmpty else { return false }
 
         let base = creds.url.trimmingCharacters(in: CharacterSet(charactersIn: "/"))

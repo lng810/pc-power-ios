@@ -23,52 +23,37 @@ struct PCPowerWidgetEntry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot
     let armedAction: String?
-    let overrideURL: String
-    let overrideToken: String
 }
 
-struct PCPowerWidgetProvider: AppIntentTimelineProvider {
+struct PCPowerWidgetProvider: TimelineProvider {
     func placeholder(in context: Context) -> PCPowerWidgetEntry {
-        PCPowerWidgetEntry(date: Date(), snapshot: .placeholder, armedAction: nil, overrideURL: "", overrideToken: "")
+        PCPowerWidgetEntry(date: Date(), snapshot: .placeholder, armedAction: nil)
     }
 
-    func snapshot(for configuration: PCPowerWidgetConfigIntent, in context: Context) async -> PCPowerWidgetEntry {
-        if context.isPreview {
-            return PCPowerWidgetEntry(date: Date(), snapshot: .placeholder, armedAction: nil, overrideURL: "", overrideToken: "")
-        }
-        let creds = WidgetAPI.resolveCredentials(overrideURL: configuration.relayURL, overrideToken: configuration.deviceToken)
-        var snap = SharedStore.loadSnapshot()
-        snap.isPaired = !creds.token.isEmpty
-        return PCPowerWidgetEntry(
-            date: Date(),
-            snapshot: snap,
-            armedAction: SharedStore.currentArmedAction(),
-            overrideURL: configuration.relayURL,
-            overrideToken: configuration.deviceToken
-        )
+    func getSnapshot(in context: Context, completion: @escaping (PCPowerWidgetEntry) -> Void) {
+        let snap = context.isPreview ? .placeholder : SharedStore.loadSnapshot()
+        completion(PCPowerWidgetEntry(date: Date(), snapshot: snap, armedAction: SharedStore.currentArmedAction()))
     }
 
-    func timeline(for configuration: PCPowerWidgetConfigIntent, in context: Context) async -> Timeline<PCPowerWidgetEntry> {
-        let now = Date()
-        let armed = SharedStore.currentArmedAction()
-        let overrideURL = configuration.relayURL
-        let overrideToken = configuration.deviceToken
+    func getTimeline(in context: Context, completion: @escaping (Timeline<PCPowerWidgetEntry>) -> Void) {
+        Task {
+            let now = Date()
+            let armed = SharedStore.currentArmedAction()
 
-        // When an action is armed, show it immediately without waiting for network
-        if let armed {
-            let creds = WidgetAPI.resolveCredentials(overrideURL: overrideURL, overrideToken: overrideToken)
-            var cached = SharedStore.loadSnapshot()
-            cached.isPaired = !creds.token.isEmpty
-            let entry = PCPowerWidgetEntry(date: now, snapshot: cached, armedAction: armed, overrideURL: overrideURL, overrideToken: overrideToken)
-            let disarmDate = now.addingTimeInterval(SharedConfig.armDuration + 0.25)
-            let clearEntry = PCPowerWidgetEntry(date: disarmDate, snapshot: cached, armedAction: nil, overrideURL: overrideURL, overrideToken: overrideToken)
-            return Timeline(entries: [entry, clearEntry], policy: .after(disarmDate.addingTimeInterval(300)))
+            if let armed {
+                let cached = SharedStore.loadSnapshot()
+                let entry = PCPowerWidgetEntry(date: now, snapshot: cached, armedAction: armed)
+                let disarmDate = now.addingTimeInterval(SharedConfig.armDuration + 0.25)
+                let clearEntry = PCPowerWidgetEntry(date: disarmDate, snapshot: cached, armedAction: nil)
+                completion(Timeline(entries: [entry, clearEntry], policy: .after(disarmDate.addingTimeInterval(300))))
+                return
+            }
+
+            let snap = await WidgetAPI.fetchSnapshot()
+            let entry = PCPowerWidgetEntry(date: now, snapshot: snap, armedAction: nil)
+            let nextRefresh = now.addingTimeInterval(300)
+            completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
         }
-
-        let snap = await WidgetAPI.fetchSnapshot(overrideURL: overrideURL, overrideToken: overrideToken)
-        let entry = PCPowerWidgetEntry(date: now, snapshot: snap, armedAction: nil, overrideURL: overrideURL, overrideToken: overrideToken)
-        let nextRefresh = now.addingTimeInterval(300)
-        return Timeline(entries: [entry], policy: .after(nextRefresh))
     }
 }
 
@@ -78,7 +63,7 @@ struct PCPowerWidget: Widget {
     let kind: String = SharedConfig.widgetKind
 
     var body: some WidgetConfiguration {
-        AppIntentConfiguration(kind: kind, intent: PCPowerWidgetConfigIntent.self, provider: PCPowerWidgetProvider()) { entry in
+        StaticConfiguration(kind: kind, provider: PCPowerWidgetProvider()) { entry in
             PCPowerWidgetEntryView(entry: entry)
                 .containerBackground(WidgetTheme.bg, for: .widget)
         }
@@ -118,7 +103,6 @@ private struct SmallWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Top Status Row
             HStack(spacing: 6) {
                 StatusDot(snapshot: snap, size: 8)
                 Text(snap.statusShortLabel)
@@ -135,7 +119,6 @@ private struct SmallWidgetView: View {
 
             Spacer(minLength: 6)
 
-            // Hostname
             Text(SharedConfig.hostName)
                 .font(.system(size: 11, weight: .medium, design: .monospaced))
                 .foregroundColor(isFullColor ? WidgetTheme.textMuted : .secondary)
@@ -144,9 +127,8 @@ private struct SmallWidgetView: View {
 
             Spacer(minLength: 8)
 
-            // Smart Action Row
             if !snap.isPaired {
-                Text("Edit widget to pair")
+                Text("Open app to pair")
                     .font(.system(size: 10.5, design: .monospaced))
                     .foregroundColor(isFullColor ? WidgetTheme.warning : .primary)
                     .lineLimit(1)
@@ -156,8 +138,6 @@ private struct SmallWidgetView: View {
                     WidgetIconButton(
                         systemImage: "moon",
                         action: "sleep",
-                        overrideURL: entry.overrideURL,
-                        overrideToken: entry.overrideToken,
                         isPrimary: false,
                         isEnabled: true,
                         tint: WidgetTheme.text
@@ -165,8 +145,6 @@ private struct SmallWidgetView: View {
                     WidgetIconButton(
                         systemImage: entry.armedAction == "shutdown" ? "checkmark" : "power",
                         action: "shutdown",
-                        overrideURL: entry.overrideURL,
-                        overrideToken: entry.overrideToken,
                         isPrimary: false,
                         isEnabled: true,
                         isArmed: entry.armedAction == "shutdown",
@@ -177,8 +155,6 @@ private struct SmallWidgetView: View {
                 WidgetIconButton(
                     systemImage: "bolt.fill",
                     action: "wake",
-                    overrideURL: entry.overrideURL,
-                    overrideToken: entry.overrideToken,
                     isPrimary: true,
                     isEnabled: true,
                     tint: WidgetTheme.bg
@@ -199,7 +175,6 @@ private struct MediumWidgetView: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            // Header
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(SharedConfig.hostName)
@@ -208,8 +183,8 @@ private struct MediumWidgetView: View {
                         .lineLimit(1)
                     HStack(spacing: 7) {
                         StatusDot(snapshot: snap, size: 10)
-                        Text(snap.isPaired ? snap.statusLabel : "Edit to pair")
-                            .font(.system(size: 18, weight: .semibold, design: .monospaced))
+                        Text(snap.isPaired ? snap.statusLabel : "Open app to pair")
+                            .font(.system(size: snap.isPaired ? 18 : 15, weight: .semibold, design: .monospaced))
                             .foregroundColor(isFullColor ? (snap.online ? WidgetTheme.text : WidgetTheme.textDim) : .primary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -226,13 +201,10 @@ private struct MediumWidgetView: View {
                 Hairline()
             }
 
-            // 3 Icon Actions: Wake | Sleep | Shutdown (double-tap)
             HStack(spacing: 8) {
                 WidgetIconButton(
                     systemImage: "bolt.fill",
                     action: "wake",
-                    overrideURL: entry.overrideURL,
-                    overrideToken: entry.overrideToken,
                     isPrimary: snap.isPaired && !snap.online,
                     isEnabled: snap.isPaired && !snap.online,
                     tint: snap.isPaired && !snap.online ? WidgetTheme.bg : WidgetTheme.textMuted,
@@ -241,8 +213,6 @@ private struct MediumWidgetView: View {
                 WidgetIconButton(
                     systemImage: "moon",
                     action: "sleep",
-                    overrideURL: entry.overrideURL,
-                    overrideToken: entry.overrideToken,
                     isPrimary: false,
                     isEnabled: snap.isPaired && snap.online,
                     tint: WidgetTheme.text,
@@ -251,8 +221,6 @@ private struct MediumWidgetView: View {
                 WidgetIconButton(
                     systemImage: entry.armedAction == "shutdown" ? "checkmark" : "power",
                     action: "shutdown",
-                    overrideURL: entry.overrideURL,
-                    overrideToken: entry.overrideToken,
                     isPrimary: false,
                     isEnabled: snap.isPaired && snap.online,
                     isArmed: entry.armedAction == "shutdown",
@@ -276,14 +244,13 @@ private struct LargeWidgetView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // Top Bar
             HStack {
                 Text(SharedConfig.hostName)
                     .font(.system(size: 12, weight: .semibold, design: .monospaced))
                     .foregroundColor(isFullColor ? WidgetTheme.text : .primary)
                     .lineLimit(1)
                 Spacer()
-                Button(intent: PowerActionIntent(action: "refresh", overrideURL: entry.overrideURL, overrideToken: entry.overrideToken)) {
+                Button(intent: PowerActionIntent(action: "refresh")) {
                     Image(systemName: "arrow.clockwise")
                         .font(.system(size: 12, weight: .medium))
                         .foregroundColor(isFullColor ? WidgetTheme.textMuted : .secondary)
@@ -295,11 +262,10 @@ private struct LargeWidgetView: View {
 
             Hairline()
 
-            // Hero Status
             HStack(alignment: .center) {
                 HStack(spacing: 9) {
                     StatusDot(snapshot: snap, size: 11)
-                    Text(snap.isPaired ? snap.statusLabel : "Edit widget to pair")
+                    Text(snap.isPaired ? snap.statusLabel : "Open app to pair")
                         .font(.system(size: snap.isPaired ? 22 : 16, weight: .semibold, design: .monospaced))
                         .foregroundColor(isFullColor ? (snap.online ? WidgetTheme.text : WidgetTheme.textDim) : .primary)
                         .lineLimit(1)
@@ -315,7 +281,6 @@ private struct LargeWidgetView: View {
 
             Hairline()
 
-            // Compact Telemetry
             VStack(spacing: 8) {
                 TelemetryRow(label: "TARGET IP", value: snap.targetIP)
                 TelemetryRow(label: "LAST ACTION", value: snap.lastActionText)
@@ -326,13 +291,10 @@ private struct LargeWidgetView: View {
 
             Spacer(minLength: 10)
 
-            // Action Zone
             VStack(spacing: 8) {
                 WidgetIconButton(
                     systemImage: "bolt.fill",
                     action: "wake",
-                    overrideURL: entry.overrideURL,
-                    overrideToken: entry.overrideToken,
                     isPrimary: snap.isPaired && !snap.online,
                     isEnabled: snap.isPaired && !snap.online,
                     tint: snap.isPaired && !snap.online ? WidgetTheme.bg : WidgetTheme.textMuted,
@@ -343,8 +305,6 @@ private struct LargeWidgetView: View {
                     WidgetIconButton(
                         systemImage: "lock",
                         action: "lock",
-                        overrideURL: entry.overrideURL,
-                        overrideToken: entry.overrideToken,
                         isPrimary: false,
                         isEnabled: snap.isPaired && snap.online,
                         tint: WidgetTheme.text,
@@ -353,8 +313,6 @@ private struct LargeWidgetView: View {
                     WidgetIconButton(
                         systemImage: "moon",
                         action: "sleep",
-                        overrideURL: entry.overrideURL,
-                        overrideToken: entry.overrideToken,
                         isPrimary: false,
                         isEnabled: snap.isPaired && snap.online,
                         tint: WidgetTheme.text,
@@ -366,8 +324,6 @@ private struct LargeWidgetView: View {
                     WidgetIconButton(
                         systemImage: entry.armedAction == "reboot" ? "checkmark" : "arrow.clockwise",
                         action: "reboot",
-                        overrideURL: entry.overrideURL,
-                        overrideToken: entry.overrideToken,
                         isPrimary: false,
                         isEnabled: snap.isPaired && snap.online,
                         isArmed: entry.armedAction == "reboot",
@@ -377,8 +333,6 @@ private struct LargeWidgetView: View {
                     WidgetIconButton(
                         systemImage: entry.armedAction == "shutdown" ? "checkmark" : "power",
                         action: "shutdown",
-                        overrideURL: entry.overrideURL,
-                        overrideToken: entry.overrideToken,
                         isPrimary: false,
                         isEnabled: snap.isPaired && snap.online,
                         isArmed: entry.armedAction == "shutdown",
@@ -460,8 +414,6 @@ private struct WidgetIconButton: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
     let systemImage: String
     let action: String
-    var overrideURL: String = ""
-    var overrideToken: String = ""
     var isPrimary: Bool = false
     var isEnabled: Bool = true
     var isArmed: Bool = false
@@ -479,7 +431,6 @@ private struct WidgetIconButton: View {
                 if isArmed { return WidgetTheme.controlArmed }
                 return WidgetTheme.controlBg
             }
-            // Clear / Tinted / Liquid Glass modes: translucent outline instead of solid white slab
             if !isEnabled { return Color.clear }
             if isPrimary { return Color.primary.opacity(0.18) }
             if isArmed { return Color.primary.opacity(0.24) }
@@ -506,7 +457,7 @@ private struct WidgetIconButton: View {
             return isEnabled ? .primary : .secondary
         }()
 
-        Button(intent: PowerActionIntent(action: action, overrideURL: overrideURL, overrideToken: overrideToken)) {
+        Button(intent: PowerActionIntent(action: action)) {
             Image(systemName: systemImage)
                 .font(.system(size: 15, weight: isPrimary || isArmed ? .semibold : .medium))
                 .foregroundColor(iconColor)

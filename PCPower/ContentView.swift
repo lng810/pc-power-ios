@@ -303,7 +303,7 @@ private struct PairingView: View {
                     .foregroundColor(Theme.textMuted)
                     .kerning(0.6)
                 Spacer()
-                Text(SharedStore.isAppGroupAvailable ? "App Group Active" : "Use Edit Widget")
+                Text(SharedStore.isAppGroupAvailable ? "App Group Active" : "App Group Missing")
                     .font(.system(size: 11.5, weight: .regular, design: .monospaced))
                     .foregroundColor(SharedStore.isAppGroupAvailable ? Theme.success : Theme.warning)
             }
