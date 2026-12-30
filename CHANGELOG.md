@@ -1,0 +1,27 @@
+# PC Power (iOS) Changelog
+
+All notable changes, UI updates, and GitHub Actions releases for the native SwiftUI iOS companion app (`lng810/pc-power-ios`).
+
+---
+
+## [1.0.4] - 2026-12-30
+* **Full-Screen Connection Settings / Pairing View**: Replaced the old centered `PairingCardView` box with a full-screen `PairingView` matching the Option 2 + 3 layout (`CONNECTION SETTINGS` / `DEVICE PAIRING` top bar with `Done`, `Paired` / `Keychain` status hero, recessed `RELAY URL` and `DEVICE TOKEN` fields, tap-to-dismiss keyboard, and bottom thumb-zone buttons).
+* **Release**: [`v1.0.4`](https://github.com/lng810/pc-power-ios/releases/tag/v1.0.4) (`280 KB`) · Commit `6834ef6`
+
+## [1.0.3] - 2026-12-30
+* **Auto-Updating AltStore Source**: Fixed CI `git pull --rebase` conflict by restoring `project.yml` before rebasing (`49014fb`), enabling clean automated `apps.json` commits (`[skip ci]`).
+* **Public Repository**: Switched `lng810/pc-power-ios` to **Public** so AltStore / SideStore can fetch `apps.json`, `altstore-icon.png`, and release `.ipa` files without authentication.
+* **Live Source URL**: `https://raw.githubusercontent.com/lng810/pc-power-ios/main/apps.json`
+* **Release**: [`v1.0.3`](https://github.com/lng810/pc-power-ios/releases/tag/v1.0.3) (`273 KB`)
+
+## [1.0.2] - 2026-12-30
+* **Option 2 + 3 Blend Dashboard**: Replaced the small centered card with an edge-to-edge native layout featuring a large power state hero (`11px` dot + `28pt` monospace status + relay latency, tap to refresh), full 5-row telemetry (`TARGET IP`, `MAC ADDR`, `LATENCY`, `RDP (3389)`, `LAST ACTION`), and bottom thumb-zone controls with stacked 2×2 mechanical tiles.
+* **Single-Tap Sleep**: Removed two-tap arming on **Sleep**; **Reboot** and **Shutdown** retain 3-second confirmation.
+* **Pulsing Amber Pending Dot**: Added pulsing amber animation to `LogLineView` when `tone == .pending`.
+* **iOS 18+ Themeable App Icon (`Classic Power`)**: Generated three `1024×1024` RGB PNG layers (4× supersampled LANCZOS): `AppIcon.png` (Light), `AppIcon-Dark.png` (Dark), and `AppIcon-Tinted.png` (Tinted), plus `altstore-icon.png`.
+* **GitHub Releases CI**: Updated `.github/workflows/build-ios.yml` to version builds as `1.0.<run_number>` and publish `PCPower.ipa` to GitHub Releases.
+* **Release**: [`v1.0.2`](https://github.com/lng810/pc-power-ios/releases/tag/v1.0.2) · Commit `5de05ad`
+
+## [1.0.1] - 2026-12-30
+* **Initial Release**: Native SwiftUI companion app scaffolded with XcodeGen (`project.yml`), Keychain credential storage (`KeychainStore.swift`), live `/api/status` & `/api/action` networking (`PowerViewModel.swift`), native haptics, and automated unsigned `.ipa` builds on `macos-latest`.
+* **Build**: [Actions Run #1](https://github.com/lng810/pc-power-ios/actions/runs/52644315300) · Commit `3d557b3`
