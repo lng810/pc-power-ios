@@ -4,6 +4,9 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.12] - 2026-12-30
+* **Build-Time App Group Secret Injection**: Updated `.github/workflows/build-ios.yml` to inject optional `secrets.APP_GROUP_ID` into both `PCPower/PCPower.entitlements` and `PCPowerWidget/PCPowerWidget.entitlements` before `xcodegen generate`, then restore them before committing `apps.json`. Keeps private certificate App Group IDs out of the public repository while enabling seamless widget credential sharing across every auto-update.
+
 ## [1.0.11] - 2026-12-30
 * **Dynamic App Group Auto-Detection**: `SharedStore` now reads `embedded.mobileprovision` at runtime to discover the first valid `com.apple.security.application-groups` container assigned by the signer (zero hardcoded private group IDs in the public repo).
 * **Restored `StaticConfiguration`**: Reverted from `AppIntentConfiguration` back to `StaticConfiguration` (which reliably renders across sideloaded builds in Light, Dark, Clear, and Tinted modes) while keeping the Clear/Tinted translucent glass button fix intact.
