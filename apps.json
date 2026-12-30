@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.3",
-          "date": "2026-12-30T00:33:08Z",
-          "localizedDescription": "Fix CI rebase error by restoring project.yml before pulling",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.3/PCPower.ipa",
-          "size": 281734,
+          "version": "1.0.4",
+          "date": "2026-12-30T00:37:05Z",
+          "localizedDescription": "Match Connection Settings & Pairing screen to full-screen Option 2+3 layout",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.4/PCPower.ipa",
+          "size": 289049,
           "minOSVersion": "17.0"
         }
       ],
