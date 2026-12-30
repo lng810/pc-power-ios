@@ -451,7 +451,6 @@ private struct StatusDot: View {
                 .fill(isFullColor ? color : .primary)
                 .frame(width: size, height: size)
                 .opacity(snapshot.online || !isFullColor ? 1.0 : 0.9)
-                .widgetAccentable(snapshot.online || snapshot.powerState == "waking")
         }
         .frame(width: size + 2, height: size + 2)
     }
@@ -511,7 +510,6 @@ private struct WidgetIconButton: View {
             Image(systemName: systemImage)
                 .font(.system(size: 15, weight: isPrimary || isArmed ? .semibold : .medium))
                 .foregroundColor(iconColor)
-                .widgetAccentable(isArmed || isPrimary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, verticalPadding)
                 .background(shape.fill(fill))

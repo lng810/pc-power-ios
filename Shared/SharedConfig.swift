@@ -45,6 +45,8 @@ struct WidgetSnapshot: Codable, Equatable {
         case "shutdown": return "Shut Down"
         case "reboot": return "Rebooting"
         case "waking": return "Waking..."
+        case "http_401", "http_403", "http_404": return "Auth Error"
+        case "err_http": return "Bad Resp"
         case "unreachable": return "Offline"
         default: return "Offline"
         }
@@ -80,12 +82,15 @@ enum SharedStore {
     private static let armedActionKey = "shared_armed_action"
     private static let armedUntilKey = "shared_armed_until"
 
-    private static var defaults: UserDefaults {
-        UserDefaults(suiteName: SharedConfig.appGroup) ?? .standard
-    }
-
     static var isAppGroupAvailable: Bool {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedConfig.appGroup) != nil
+    }
+
+    private static var defaults: UserDefaults {
+        if isAppGroupAvailable, let shared = UserDefaults(suiteName: SharedConfig.appGroup) {
+            return shared
+        }
+        return .standard
     }
 
     static func saveCredentials(url: String, token: String) {
@@ -230,10 +235,27 @@ enum WidgetAPI {
 
         do {
             let (data, response) = try await URLSession.shared.data(for: req)
-            guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-                var fallback = SharedStore.loadSnapshot()
-                fallback.isPaired = true
-                return fallback
+            guard let http = response as? HTTPURLResponse else {
+                return WidgetSnapshot(
+                    isPaired: true,
+                    online: false,
+                    powerState: "err_http",
+                    latency: nil,
+                    targetIP: "—",
+                    lastActionText: "Bad response",
+                    updatedAt: Date().timeIntervalSince1970
+                )
+            }
+            guard http.statusCode == 200 else {
+                return WidgetSnapshot(
+                    isPaired: true,
+                    online: false,
+                    powerState: "http_\(http.statusCode)",
+                    latency: nil,
+                    targetIP: "—",
+                    lastActionText: "HTTP \(http.statusCode)",
+                    updatedAt: Date().timeIntervalSince1970
+                )
             }
             let decoded = try JSONDecoder().decode(StatusPayload.self, from: data)
             let lastText = decoded.lastAction.map {
@@ -253,6 +275,7 @@ enum WidgetAPI {
         } catch {
             var fallback = SharedStore.loadSnapshot()
             fallback.isPaired = true
+            fallback.lastActionText = "Net error"
             return fallback
         }
     }

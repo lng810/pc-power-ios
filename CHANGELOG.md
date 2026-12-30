@@ -4,6 +4,12 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.10] - 2026-12-30
+* **Widget Stability & Diagnostics**:
+  * Only call `UserDefaults(suiteName:)` when `SharedStore.isAppGroupAvailable` is true (prevents CFPrefs stalls when signers strip App Group entitlements).
+  * Removed `.widgetAccentable(Bool)` calls in `PCPowerWidget` for cleaner rendering across iOS Clear/Tinted modes.
+  * Surfaced explicit `Auth Error`, `Bad Resp`, and `Net error` states in widget telemetry instead of silently falling back.
+
 ## [1.0.9] - 2026-12-30
 * **Widget Rendering & Intent Parameter Fix**: Switched `PCPowerWidgetConfigIntent` and `PowerActionIntent` `@Parameter` properties from optional `String?` to non-optional `String` (fixing blank widget rendering on `AppIntentConfiguration`), and bumped disabled glass outline opacity slightly for better visibility in Clear / Tinted icon modes.
 
