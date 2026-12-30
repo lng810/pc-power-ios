@@ -1,0 +1,35 @@
+{
+  "name": "PC Power",
+  "identifier": "com.lng810.pcpower.source",
+  "subtitle": "Remote PC Power & Wake-on-LAN",
+  "description": "Auto-updating AltStore / SideStore source for the PC Power iOS app.",
+  "iconURL": "https://raw.githubusercontent.com/lng810/pc-power-ios/main/altstore-icon.png",
+  "tintColor": "#10B981",
+  "apps": [
+    {
+      "name": "PC Power",
+      "bundleIdentifier": "com.lng810.pcpower",
+      "developerName": "lng810",
+      "subtitle": "Wake, Lock, Sleep, Reboot & Shutdown",
+      "localizedDescription": "Native SwiftUI companion app for the Raspberry Pi Wake-on-LAN & Remote Power relay.",
+      "iconURL": "https://raw.githubusercontent.com/lng810/pc-power-ios/main/altstore-icon.png",
+      "tintColor": "#10B981",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.3",
+          "date": "2026-12-30T00:33:08Z",
+          "localizedDescription": "Fix CI rebase error by restoring project.yml before pulling",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.3/PCPower.ipa",
+          "size": 281734,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
