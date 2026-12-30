@@ -23,9 +23,9 @@ enum Theme {
     static let warning = Color(hex: 0xF59E0B)
     static let danger = Color(hex: 0xEF4444)
 
-    // Radii
-    static let cardRadius: CGFloat = 8
-    static let controlRadius: CGFloat = 6
+    // Radii (continuous squircles echoing iPhone hardware bezels)
+    static let cardRadius: CGFloat = 12
+    static let controlRadius: CGFloat = 11
 }
 
 extension Color {
@@ -62,7 +62,7 @@ struct PrimaryCTAButtonStyle: ButtonStyle {
             .padding(.vertical, 12)
             .padding(.horizontal, 14)
             .background(
-                RoundedRectangle(cornerRadius: Theme.controlRadius)
+                RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
                     .fill(
                         !isEnabled
                             ? Theme.controlBg
@@ -70,7 +70,7 @@ struct PrimaryCTAButtonStyle: ButtonStyle {
                     )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: Theme.controlRadius)
+                RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
                     .stroke(isEnabled ? Theme.text : Theme.cardBorder, lineWidth: 1)
             )
             .offset(y: configuration.isPressed && isEnabled ? 1 : 0)
@@ -81,20 +81,23 @@ struct PrimaryCTAButtonStyle: ButtonStyle {
 struct MechanicalTileButtonStyle: ButtonStyle {
     var borderColor: Color = Theme.cardBorder
     var backgroundColor: Color = Theme.controlBg
+    var armAccent: Color? = nil
+    var armDuration: TimeInterval = 3.0
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
         configuration.label
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
             .padding(.horizontal, 10)
             .background(
                 ZStack {
-                    RoundedRectangle(cornerRadius: Theme.controlRadius)
+                    shape
                         .fill(configuration.isPressed && isEnabled ? Theme.controlHover : backgroundColor)
                     // Subtle top highlight simulating raised mechanical keycap
                     if !(configuration.isPressed && isEnabled) {
-                        RoundedRectangle(cornerRadius: Theme.controlRadius)
+                        shape
                             .strokeBorder(
                                 LinearGradient(
                                     colors: [Color.white.opacity(0.08), Color.clear],
@@ -106,13 +109,40 @@ struct MechanicalTileButtonStyle: ButtonStyle {
                     }
                 }
             )
+            .overlay(alignment: .bottom) {
+                if let armAccent {
+                    ArmCountdownBar(color: armAccent, duration: armDuration)
+                        .clipShape(shape)
+                }
+            }
             .overlay(
-                RoundedRectangle(cornerRadius: Theme.controlRadius)
+                shape
                     .stroke(configuration.isPressed && isEnabled ? Theme.borderHover : borderColor, lineWidth: 1)
             )
             .opacity(isEnabled ? 1.0 : 0.35)
             .offset(y: configuration.isPressed && isEnabled ? 1 : 0)
             .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
+    }
+}
+
+private struct ArmCountdownBar: View {
+    let color: Color
+    let duration: TimeInterval
+    @State private var remaining: CGFloat = 1.0
+
+    var body: some View {
+        GeometryReader { geo in
+            Rectangle()
+                .fill(color.opacity(0.9))
+                .frame(width: geo.size.width * remaining, height: 2.5)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+        }
+        .allowsHitTesting(false)
+        .onAppear {
+            withAnimation(.linear(duration: duration)) {
+                remaining = 0.0
+            }
+        }
     }
 }
 
@@ -127,18 +157,18 @@ struct RecessedFieldModifier: ViewModifier {
             .padding(.vertical, 10)
             .padding(.horizontal, 12)
             .background(
-                RoundedRectangle(cornerRadius: Theme.controlRadius)
+                RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
                     .fill(Theme.bg)
                     .overlay(
-                        RoundedRectangle(cornerRadius: Theme.controlRadius)
+                        RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
                             .stroke(Color.black.opacity(0.75), lineWidth: 1)
                             .blur(radius: 1.5)
                             .offset(y: 1)
-                            .mask(RoundedRectangle(cornerRadius: Theme.controlRadius))
+                            .mask(RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous))
                     )
             )
             .overlay(
-                RoundedRectangle(cornerRadius: Theme.controlRadius)
+                RoundedRectangle(cornerRadius: Theme.controlRadius, style: .continuous)
                     .stroke(
                         isError
                             ? Theme.danger

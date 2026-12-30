@@ -20,6 +20,8 @@ final class PowerViewModel: ObservableObject {
     @Published var targetMAC: String = "—"
     @Published var lastAction: LastAction?
 
+    static let armDuration: TimeInterval = 3.0
+
     // UI state
     @Published var armedAction: PowerAction?
     @Published var logText: String = ""
@@ -262,7 +264,7 @@ final class PowerViewModel: ObservableObject {
                 self?.armedAction = nil
             }
             armResetWorkItem = item
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0, execute: item)
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.armDuration, execute: item)
             return
         }
 

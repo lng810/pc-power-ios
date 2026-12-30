@@ -147,7 +147,9 @@ private struct DashboardView: View {
                         .buttonStyle(
                             MechanicalTileButtonStyle(
                                 borderColor: isArmed ? tileAccent(for: action) : Theme.cardBorder,
-                                backgroundColor: isArmed ? Theme.controlHover : Theme.controlBg
+                                backgroundColor: isArmed ? Theme.controlHover : Theme.controlBg,
+                                armAccent: isArmed ? tileAccent(for: action) : nil,
+                                armDuration: PowerViewModel.armDuration
                             )
                         )
                         .disabled(!vm.controlsEnabled)
@@ -387,6 +389,8 @@ private struct TelemetryRow: View {
             Text(value)
                 .font(.system(size: 11.5, weight: .regular, design: .monospaced))
                 .monospacedDigit()
+                .contentTransition(.numericText())
+                .animation(.easeOut(duration: 0.22), value: value)
                 .foregroundColor(valueColor)
                 .lineLimit(1)
         }
@@ -407,16 +411,30 @@ private struct HeroStatusView: View {
                     .kerning(0.8)
 
                 HStack(spacing: 10) {
-                    Circle()
-                        .fill(dotColor)
-                        .frame(width: 11, height: 11)
-                        .opacity(isPulsing ? (pulse ? 0.35 : 1.0) : 1.0)
-                        .animation(
-                            isPulsing
-                                ? .easeInOut(duration: 0.75).repeatForever(autoreverses: true)
-                                : .default,
-                            value: pulse
-                        )
+                    ZStack {
+                        Circle()
+                            .fill(dotColor)
+                            .frame(width: 22, height: 22)
+                            .blur(radius: 7)
+                            .opacity(glowOpacity)
+                            .animation(
+                                isPulsing
+                                    ? .easeInOut(duration: 0.75).repeatForever(autoreverses: true)
+                                    : .easeOut(duration: 0.35),
+                                value: pulse
+                            )
+                        Circle()
+                            .fill(dotColor)
+                            .frame(width: 11, height: 11)
+                            .opacity(isPulsing ? (pulse ? 0.35 : 1.0) : 1.0)
+                            .animation(
+                                isPulsing
+                                    ? .easeInOut(duration: 0.75).repeatForever(autoreverses: true)
+                                    : .default,
+                                value: pulse
+                            )
+                    }
+                    .frame(width: 14, height: 14)
                     Text(labelText)
                         .font(.system(size: 28, weight: .semibold, design: .monospaced))
                         .foregroundColor(textColor)
@@ -436,6 +454,8 @@ private struct HeroStatusView: View {
                 Text(latency.map { String(format: "%.1f ms", $0) } ?? "—")
                     .font(.system(size: 14, weight: .medium, design: .monospaced))
                     .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .animation(.easeOut(duration: 0.22), value: latency)
                     .foregroundColor(latency == nil ? Theme.textMuted : Theme.textDim)
             }
         }
@@ -451,6 +471,15 @@ private struct HeroStatusView: View {
     private var isPulsing: Bool {
         if case .transitioning = state { return true }
         return false
+    }
+
+    private var glowOpacity: Double {
+        switch state {
+        case .online: return 0.38
+        case .transitioning: return pulse ? 0.12 : 0.45
+        case .checking: return 0.22
+        case .offline, .unreachable: return 0.16
+        }
     }
 
     private var dotColor: Color {
@@ -500,6 +529,8 @@ private struct LogLineView: View {
             Text(text)
                 .font(.system(size: 11.5, design: .monospaced))
                 .monospacedDigit()
+                .contentTransition(.numericText())
+                .animation(.easeOut(duration: 0.2), value: text)
                 .foregroundColor(color == Theme.textMuted ? Theme.textDim : color)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)

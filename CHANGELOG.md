@@ -4,6 +4,13 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.5] - 2026-12-30
+* **Native UI Polish**:
+  * **Arming Countdown Bar**: Added `ArmCountdownBar` along the bottom edge of armed `Reboot` and `Shutdown` tiles that visually drains over the 3-second confirmation window (`PowerViewModel.armDuration`).
+  * **Rolling Numbers**: Added `.contentTransition(.numericText())` animations to relay latency, telemetry rows, and the transition elapsed ticker in `LogLineView`.
+  * **Subtle OLED Status Glow**: Added a soft blurred halo behind the hero status dot (faint emerald when online, pulsing amber while transitioning, muted red when offline/unreachable).
+  * **Continuous Hardware Corners**: Updated `Theme.cardRadius` (`8` → `12`) and `Theme.controlRadius` (`6` → `11`) using `.continuous` rounded rectangles across buttons, tiles, and recessed inputs.
+
 ## [1.0.4] - 2026-12-30
 * **Full-Screen Connection Settings / Pairing View**: Replaced the old centered `PairingCardView` box with a full-screen `PairingView` matching the Option 2 + 3 layout (`CONNECTION SETTINGS` / `DEVICE PAIRING` top bar with `Done`, `Paired` / `Keychain` status hero, recessed `RELAY URL` and `DEVICE TOKEN` fields, tap-to-dismiss keyboard, and bottom thumb-zone buttons).
 * **Release**: [`v1.0.4`](https://github.com/lng810/pc-power-ios/releases/tag/v1.0.4) (`280 KB`) · Commit `6834ef6`
