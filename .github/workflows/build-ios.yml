@@ -44,8 +44,8 @@ jobs:
           APP_GROUP_ID: ${{ secrets.APP_GROUP_ID }}
         run: |
           if [ -n "$APP_GROUP_ID" ]; then
-            sed -i '' "s/group\.com\.lng810\.pcpower/$APP_GROUP_ID/g" PCPower/PCPower.entitlements PCPowerWidget/PCPowerWidget.entitlements
-            echo "Injected custom App Group entitlement from secret."
+            sed -i '' "s/group\.com\.lng810\.pcpower/$APP_GROUP_ID/g" PCPower/PCPower.entitlements PCPowerWidget/PCPowerWidget.entitlements Shared/SharedConfig.swift
+            echo "Injected custom App Group entitlement and SharedConfig fallback from secret."
           fi
 
       - name: Generate Xcode project
@@ -168,7 +168,7 @@ jobs:
           Path("apps.json").write_text(json.dumps(source, indent=2) + "\n", encoding="utf-8")
           PY
 
-          git checkout -- project.yml PCPower/PCPower.entitlements PCPowerWidget/PCPowerWidget.entitlements
+          git checkout -- project.yml PCPower/PCPower.entitlements PCPowerWidget/PCPowerWidget.entitlements Shared/SharedConfig.swift
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add apps.json

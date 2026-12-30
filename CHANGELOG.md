@@ -4,6 +4,9 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.16] - 2026-12-30
+* **Inject `APP_GROUP_ID` into `SharedConfig.swift` at Build Time**: Fixed `prof:N ag:0/nil kc:0/nil` root cause — `embedded.mobileprovision` is not readable inside the installed app bundle, so `SharedStore.fallbackAppGroup` stayed on the default string instead of the injected secret. CI now injects `secrets.APP_GROUP_ID` into `Shared/SharedConfig.swift` as well as both `.entitlements` files (and restores all three before committing `apps.json`).
+
 ## [1.0.15] - 2026-12-30
 * **Keychain App-ID Candidate & Sync Diagnostic**: Added `application-identifier` as a dynamic Keychain Access Group candidate and added a one-line `prof/ag/kc` diagnostic under `WIDGET SYNC` in Connection Settings.
 
