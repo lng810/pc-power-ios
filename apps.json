@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.13",
-          "date": "2026-12-30T01:29:07Z",
-          "localizedDescription": "Ad-hoc sign app and widget in CI so App Group entitlements are embedded",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.13/PCPower.ipa",
-          "size": 478912,
+          "version": "1.0.14",
+          "date": "2026-12-30T01:42:06Z",
+          "localizedDescription": "Add wildcard Keychain Sharing sync for widget credentials and snapshots",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.14/PCPower.ipa",
+          "size": 496672,
           "minOSVersion": "17.0"
         }
       ],
