@@ -4,6 +4,11 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.7] - 2026-12-30
+* **Widget Pairing Fallback (`AppIntentConfiguration`)**: Switched `PCPowerWidget` from `StaticConfiguration` to `AppIntentConfiguration` with optional **Relay URL** and **Device Token** fields under **Edit Widget**. Automatically uses the shared App Group (`group.com.lng810.pcpower`) when available, and works even if the signing certificate strips or renames App Group entitlements.
+* **Clear / Tinted Icon Theming Fix**: Updated `PCPowerWidget` to inspect `@Environment(\.widgetRenderingMode)` so non-`fullColor` modes (Clear / Tinted / Liquid Glass) render subtle translucent glass outlines with `.widgetAccentable()` accents instead of solid white button slabs.
+* **Widget Sync Diagnostic**: Added a `WIDGET SYNC` status row in **Connection Settings** showing `App Group Active` vs. `Use Edit Widget`.
+
 ## [1.0.6] - 2026-12-30
 * **Interactive Home Screen Widgets (`PCPowerWidget`)**:
   * Added WidgetKit extension supporting **`systemSmall` (`1×1`)**, **`systemMedium` (`1×2`)**, and **`systemLarge` (`2×2`)** sizes using shared App Group (`group.com.lng810.pcpower`).

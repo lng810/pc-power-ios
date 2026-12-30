@@ -84,6 +84,10 @@ enum SharedStore {
         UserDefaults(suiteName: SharedConfig.appGroup) ?? .standard
     }
 
+    static var isAppGroupAvailable: Bool {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedConfig.appGroup) != nil
+    }
+
     static func saveCredentials(url: String, token: String) {
         let d = defaults
         d.set(url, forKey: serverURLKey)
@@ -189,13 +193,23 @@ enum WidgetAPI {
         }
     }
 
+    static func resolveCredentials(overrideURL: String?, overrideToken: String?) -> (url: String, token: String) {
+        let cleanToken = (overrideToken ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let cleanURL = (overrideURL ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        if !cleanToken.isEmpty {
+            let resolvedURL = cleanURL.isEmpty ? SharedConfig.defaultServerURL : cleanURL
+            return (resolvedURL, cleanToken)
+        }
+        return SharedStore.loadCredentials()
+    }
+
     private struct LastActionPayload: Decodable {
         let action: String
         let timestamp: TimeInterval
     }
 
-    static func fetchSnapshot() async -> WidgetSnapshot {
-        let creds = SharedStore.loadCredentials()
+    static func fetchSnapshot(overrideURL: String? = nil, overrideToken: String? = nil) async -> WidgetSnapshot {
+        let creds = resolveCredentials(overrideURL: overrideURL, overrideToken: overrideToken)
         guard !creds.token.isEmpty else {
             let unconfigured = WidgetSnapshot.unconfigured
             SharedStore.saveSnapshot(unconfigured)
@@ -244,8 +258,8 @@ enum WidgetAPI {
     }
 
     @discardableResult
-    static func sendAction(_ action: String) async -> Bool {
-        let creds = SharedStore.loadCredentials()
+    static func sendAction(_ action: String, overrideURL: String? = nil, overrideToken: String? = nil) async -> Bool {
+        let creds = resolveCredentials(overrideURL: overrideURL, overrideToken: overrideToken)
         guard !creds.token.isEmpty else { return false }
 
         let base = creds.url.trimmingCharacters(in: CharacterSet(charactersIn: "/"))

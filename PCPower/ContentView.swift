@@ -296,6 +296,21 @@ private struct PairingView: View {
 
             DividerLine()
 
+            // Widget Sync Diagnostic
+            HStack {
+                Text("WIDGET SYNC")
+                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                    .foregroundColor(Theme.textMuted)
+                    .kerning(0.6)
+                Spacer()
+                Text(SharedStore.isAppGroupAvailable ? "App Group Active" : "Use Edit Widget")
+                    .font(.system(size: 11.5, weight: .regular, design: .monospaced))
+                    .foregroundColor(SharedStore.isAppGroupAvailable ? Theme.success : Theme.warning)
+            }
+            .padding(.vertical, 12)
+
+            DividerLine()
+
             Spacer(minLength: 16)
 
             // Bottom Thumb Zone
