@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.16",
-          "date": "2026-12-30T01:48:01Z",
-          "localizedDescription": "Inject APP_GROUP_ID secret into SharedConfig.swift at build time",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.16/PCPower.ipa",
-          "size": 499245,
+          "version": "1.0.17",
+          "date": "2026-12-30T01:55:49Z",
+          "localizedDescription": "Add Siri App Intents and AppShortcutsProvider for voice control",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.17/PCPower.ipa",
+          "size": 535167,
           "minOSVersion": "17.0"
         }
       ],
