@@ -4,6 +4,9 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.9] - 2026-12-30
+* **Widget Rendering & Intent Parameter Fix**: Switched `PCPowerWidgetConfigIntent` and `PowerActionIntent` `@Parameter` properties from optional `String?` to non-optional `String` (fixing blank widget rendering on `AppIntentConfiguration`), and bumped disabled glass outline opacity slightly for better visibility in Clear / Tinted icon modes.
+
 ## [1.0.8] - 2026-12-30
 * **Dynamic Island & Live Activity (`PowerLiveActivity`)**:
   * Added `ActivityKit` Live Activity (`PowerActivityAttributes` + `PowerLiveActivity`) inside `PCPowerWidgetBundle` and enabled `NSSupportsLiveActivities`.

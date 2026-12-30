@@ -23,18 +23,18 @@ struct PCPowerWidgetEntry: TimelineEntry {
     let date: Date
     let snapshot: WidgetSnapshot
     let armedAction: String?
-    let overrideURL: String?
-    let overrideToken: String?
+    let overrideURL: String
+    let overrideToken: String
 }
 
 struct PCPowerWidgetProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> PCPowerWidgetEntry {
-        PCPowerWidgetEntry(date: Date(), snapshot: .placeholder, armedAction: nil, overrideURL: nil, overrideToken: nil)
+        PCPowerWidgetEntry(date: Date(), snapshot: .placeholder, armedAction: nil, overrideURL: "", overrideToken: "")
     }
 
     func snapshot(for configuration: PCPowerWidgetConfigIntent, in context: Context) async -> PCPowerWidgetEntry {
         if context.isPreview {
-            return PCPowerWidgetEntry(date: Date(), snapshot: .placeholder, armedAction: nil, overrideURL: nil, overrideToken: nil)
+            return PCPowerWidgetEntry(date: Date(), snapshot: .placeholder, armedAction: nil, overrideURL: "", overrideToken: "")
         }
         let creds = WidgetAPI.resolveCredentials(overrideURL: configuration.relayURL, overrideToken: configuration.deviceToken)
         var snap = SharedStore.loadSnapshot()
@@ -461,8 +461,8 @@ private struct WidgetIconButton: View {
     @Environment(\.widgetRenderingMode) private var renderingMode
     let systemImage: String
     let action: String
-    var overrideURL: String? = nil
-    var overrideToken: String? = nil
+    var overrideURL: String = ""
+    var overrideToken: String = ""
     var isPrimary: Bool = false
     var isEnabled: Bool = true
     var isArmed: Bool = false
@@ -494,10 +494,10 @@ private struct WidgetIconButton: View {
                 if isArmed { return tint }
                 return WidgetTheme.border
             }
-            if !isEnabled { return Color.primary.opacity(0.14) }
+            if !isEnabled { return Color.primary.opacity(0.28) }
             if isArmed { return Color.primary.opacity(0.85) }
-            if isPrimary { return Color.primary.opacity(0.55) }
-            return Color.primary.opacity(0.24)
+            if isPrimary { return Color.primary.opacity(0.60) }
+            return Color.primary.opacity(0.32)
         }()
 
         let iconColor: Color = {
@@ -516,7 +516,7 @@ private struct WidgetIconButton: View {
                 .padding(.vertical, verticalPadding)
                 .background(shape.fill(fill))
                 .overlay(shape.stroke(stroke, lineWidth: isArmed ? 1.5 : 1))
-                .opacity(isEnabled ? 1.0 : (isFullColor ? 0.42 : 0.35))
+                .opacity(isEnabled ? 1.0 : (isFullColor ? 0.42 : 0.45))
         }
         .buttonStyle(.plain)
         .disabled(!isEnabled)

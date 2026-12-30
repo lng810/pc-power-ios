@@ -4,13 +4,13 @@ import WidgetKit
 
 struct PCPowerWidgetConfigIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "PC Power Settings"
-    static var description = IntentDescription("Optional override if App Group sync is unavailable from your signer.")
+    static var description = IntentDescription("Enter your Relay URL and Device Token to pair this widget.")
 
     @Parameter(title: "Relay URL", default: "https://wake.lng810.com")
-    var relayURL: String?
+    var relayURL: String
 
-    @Parameter(title: "Device Token")
-    var deviceToken: String?
+    @Parameter(title: "Device Token", default: "")
+    var deviceToken: String
 }
 
 struct PowerActionIntent: AppIntent {
@@ -18,22 +18,22 @@ struct PowerActionIntent: AppIntent {
     static var description = IntentDescription("Send a Wake, Lock, Sleep, Reboot, or Shutdown command to your PC.")
     static var openAppWhenRun: Bool = false
 
-    @Parameter(title: "Action")
+    @Parameter(title: "Action", default: "refresh")
     var action: String
 
-    @Parameter(title: "Relay URL")
-    var overrideURL: String?
+    @Parameter(title: "Relay URL", default: "")
+    var overrideURL: String
 
-    @Parameter(title: "Device Token")
-    var overrideToken: String?
+    @Parameter(title: "Device Token", default: "")
+    var overrideToken: String
 
     init() {
         self.action = "refresh"
-        self.overrideURL = nil
-        self.overrideToken = nil
+        self.overrideURL = ""
+        self.overrideToken = ""
     }
 
-    init(action: String, overrideURL: String? = nil, overrideToken: String? = nil) {
+    init(action: String, overrideURL: String = "", overrideToken: String = "") {
         self.action = action
         self.overrideURL = overrideURL
         self.overrideToken = overrideToken
