@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.9",
-          "date": "2026-12-30T01:12:42Z",
-          "localizedDescription": "Fix blank widget by making AppIntent parameters non-optional",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.9/PCPower.ipa",
-          "size": 463032,
+          "version": "1.0.10",
+          "date": "2026-12-30T01:17:10Z",
+          "localizedDescription": "Harden widget App Group fallback, rendering, and error diagnostics",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.10/PCPower.ipa",
+          "size": 464676,
           "minOSVersion": "17.0"
         }
       ],
