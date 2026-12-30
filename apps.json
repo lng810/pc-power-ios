@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.11",
-          "date": "2026-12-30T01:20:51Z",
-          "localizedDescription": "Auto-detect signer App Group at runtime and restore StaticConfiguration",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.11/PCPower.ipa",
-          "size": 470614,
+          "version": "1.0.12",
+          "date": "2026-12-30T01:25:39Z",
+          "localizedDescription": "Inject optional APP_GROUP_ID secret into entitlements during CI build",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.12/PCPower.ipa",
+          "size": 470615,
           "minOSVersion": "17.0"
         }
       ],
