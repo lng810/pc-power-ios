@@ -4,6 +4,10 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.25] - 2026-12-30
+* **2×2 (`systemLarge`) Widget Spacing (`PCPowerWidget.swift`)**:
+  * Replaced the expanding `Spacer(minLength: 10)` above the Wake button with a fixed `12pt` top padding and enabled `fillHeight: true` (`iconSize: 16`) across all 5 action buttons so the button grid fills the lower half evenly.
+
 ## [1.0.24] - 2026-12-30
 * **1×1 (`systemSmall`) Widget Spacing (`PCPowerWidget.swift`)**:
   * Grouped `hostName` directly with the status dot/label header and a bottom hairline divider (matching `MediumWidgetView`) instead of floating it between two `Spacer`s.

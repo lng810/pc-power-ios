@@ -303,8 +303,6 @@ private struct LargeWidgetView: View {
 
             Hairline()
 
-            Spacer(minLength: 10)
-
             VStack(spacing: 8) {
                 WidgetIconButton(
                     systemImage: "bolt.fill",
@@ -312,7 +310,8 @@ private struct LargeWidgetView: View {
                     isPrimary: snap.isPaired && !snap.online,
                     isEnabled: snap.isPaired && !snap.online,
                     tint: snap.isPaired && !snap.online ? WidgetTheme.bg : WidgetTheme.textMuted,
-                    verticalPadding: 10
+                    iconSize: 16,
+                    fillHeight: true
                 )
 
                 HStack(spacing: 8) {
@@ -322,7 +321,8 @@ private struct LargeWidgetView: View {
                         isPrimary: false,
                         isEnabled: snap.isPaired && snap.online,
                         tint: WidgetTheme.text,
-                        verticalPadding: 11
+                        iconSize: 16,
+                        fillHeight: true
                     )
                     WidgetIconButton(
                         systemImage: "moon",
@@ -330,7 +330,8 @@ private struct LargeWidgetView: View {
                         isPrimary: false,
                         isEnabled: snap.isPaired && snap.online,
                         tint: WidgetTheme.text,
-                        verticalPadding: 11
+                        iconSize: 16,
+                        fillHeight: true
                     )
                 }
 
@@ -342,7 +343,8 @@ private struct LargeWidgetView: View {
                         isEnabled: snap.isPaired && snap.online,
                         isArmed: entry.armedAction == "reboot",
                         tint: entry.armedAction == "reboot" ? WidgetTheme.warning : WidgetTheme.text,
-                        verticalPadding: 11
+                        iconSize: 16,
+                        fillHeight: true
                     )
                     WidgetIconButton(
                         systemImage: entry.armedAction == "shutdown" ? "checkmark" : "power",
@@ -351,10 +353,12 @@ private struct LargeWidgetView: View {
                         isEnabled: snap.isPaired && snap.online,
                         isArmed: entry.armedAction == "shutdown",
                         tint: WidgetTheme.danger,
-                        verticalPadding: 11
+                        iconSize: 16,
+                        fillHeight: true
                     )
                 }
             }
+            .padding(.top, 12)
         }
         .padding(2)
     }
