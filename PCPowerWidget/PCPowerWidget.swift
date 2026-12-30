@@ -103,29 +103,33 @@ private struct SmallWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                StatusDot(snapshot: snap, size: 8)
-                Text(snap.statusShortLabel)
-                    .font(.system(size: 12.5, weight: .semibold, design: .monospaced))
-                    .foregroundColor(isFullColor ? (snap.online ? WidgetTheme.text : WidgetTheme.textDim) : .primary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                Spacer(minLength: 4)
-                Text(snap.latencyShortText)
-                    .font(.system(size: 11, design: .monospaced))
-                    .monospacedDigit()
+            VStack(alignment: .leading, spacing: 4) {
+                Text(SharedConfig.hostName)
+                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
                     .foregroundColor(isFullColor ? WidgetTheme.textMuted : .secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+
+                HStack(spacing: 6) {
+                    StatusDot(snapshot: snap, size: 8)
+                    Text(snap.statusShortLabel)
+                        .font(.system(size: 13.5, weight: .semibold, design: .monospaced))
+                        .foregroundColor(isFullColor ? (snap.online ? WidgetTheme.text : WidgetTheme.textDim) : .primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Spacer(minLength: 4)
+                    Text(snap.latencyShortText)
+                        .font(.system(size: 11, design: .monospaced))
+                        .monospacedDigit()
+                        .foregroundColor(isFullColor ? WidgetTheme.textMuted : .secondary)
+                }
+            }
+            .padding(.bottom, 10)
+            .overlay(alignment: .bottom) {
+                Hairline()
             }
 
-            Spacer(minLength: 6)
-
-            Text(SharedConfig.hostName)
-                .font(.system(size: 11, weight: .medium, design: .monospaced))
-                .foregroundColor(isFullColor ? WidgetTheme.textMuted : .secondary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-
-            Spacer(minLength: 8)
+            Spacer(minLength: 10)
 
             if !snap.isPaired {
                 Text("Open app to pair")
@@ -140,7 +144,9 @@ private struct SmallWidgetView: View {
                         action: "sleep",
                         isPrimary: false,
                         isEnabled: true,
-                        tint: WidgetTheme.text
+                        tint: WidgetTheme.text,
+                        iconSize: 16,
+                        fillHeight: true
                     )
                     WidgetIconButton(
                         systemImage: entry.armedAction == "shutdown" ? "checkmark" : "power",
@@ -148,7 +154,9 @@ private struct SmallWidgetView: View {
                         isPrimary: false,
                         isEnabled: true,
                         isArmed: entry.armedAction == "shutdown",
-                        tint: WidgetTheme.danger
+                        tint: WidgetTheme.danger,
+                        iconSize: 16,
+                        fillHeight: true
                     )
                 }
             } else {
@@ -157,7 +165,9 @@ private struct SmallWidgetView: View {
                     action: "wake",
                     isPrimary: true,
                     isEnabled: true,
-                    tint: WidgetTheme.bg
+                    tint: WidgetTheme.bg,
+                    iconSize: 17,
+                    fillHeight: true
                 )
             }
         }

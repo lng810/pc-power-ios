@@ -4,6 +4,11 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.24] - 2026-12-30
+* **1×1 (`systemSmall`) Widget Spacing (`PCPowerWidget.swift`)**:
+  * Grouped `hostName` directly with the status dot/label header and a bottom hairline divider (matching `MediumWidgetView`) instead of floating it between two `Spacer`s.
+  * Enabled `fillHeight: true` on the 1×1 action button(s) (`iconSize: 16` / `17`) to remove dead vertical space and match the 1×2 layout.
+
 ## [1.0.22] - 2026-12-30
 * **1×2 (`systemMedium`) Widget Vertical Fill (`PCPowerWidget.swift`)**:
   * Removed centered `VStack` floating in `MediumWidgetView`, anchoring the status header at the top with a `Spacer(minLength: 12)` and full-height icon buttons (`fillHeight: true`, `iconSize: 17`) so empty dead space above and below the UI is eliminated.
