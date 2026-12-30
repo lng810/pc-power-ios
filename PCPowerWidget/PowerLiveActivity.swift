@@ -45,7 +45,7 @@ struct PowerLiveActivity: Widget {
                         .foregroundColor(LiveTheme.text)
                     Text(state.detail)
                         .font(.system(size: 11.5, design: .monospaced))
-                        .foregroundColor(state.isDone ? accent : LiveTheme.textMuted)
+                        .foregroundColor(state.isDone ? accent : (state.isError ? LiveTheme.danger : LiveTheme.textMuted))
                         .lineLimit(1)
                 }
 
@@ -59,7 +59,7 @@ struct PowerLiveActivity: Widget {
                         .frame(minWidth: 38, alignment: .trailing)
                 } else {
                     Image(systemName: state.isDone ? "checkmark.circle.fill" : "xmark.circle.fill")
-                        .font(.system(size: 20))
+                        .font(.system(size: 22))
                         .foregroundColor(accent)
                 }
             }
@@ -76,11 +76,16 @@ struct PowerLiveActivity: Widget {
                 // Expanded presentation
                 DynamicIslandExpandedRegion(.leading) {
                     HStack(spacing: 8) {
-                        Image(systemName: state.symbolName)
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundColor(accent)
-                            .contentTransition(.symbolEffect(.replace))
-                            .symbolEffect(.pulse, options: .repeating, isActive: state.isActive)
+                        ZStack {
+                            Circle()
+                                .fill(accent.opacity(0.18))
+                                .frame(width: 26, height: 26)
+                            Image(systemName: state.symbolName)
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(accent)
+                                .contentTransition(.symbolEffect(.replace))
+                                .symbolEffect(.pulse, options: .repeating, isActive: state.isActive)
+                        }
                         Text(context.attributes.hostName)
                             .font(.system(size: 12, weight: .semibold, design: .monospaced))
                             .foregroundColor(LiveTheme.text)
@@ -97,44 +102,61 @@ struct PowerLiveActivity: Widget {
                             .foregroundColor(accent)
                             .padding(.trailing, 4)
                     } else {
-                        Text(state.isDone ? "Done" : "Failed")
-                            .font(.system(size: 12, weight: .semibold, design: .monospaced))
-                            .foregroundColor(accent)
-                            .padding(.trailing, 4)
+                        Label {
+                            Text(state.isDone ? "Done" : "Failed")
+                                .font(.system(size: 12, weight: .semibold, design: .monospaced))
+                        } icon: {
+                            Image(systemName: state.isDone ? "checkmark.circle.fill" : "xmark.circle.fill")
+                                .font(.system(size: 13, weight: .semibold))
+                        }
+                        .foregroundColor(accent)
+                        .padding(.trailing, 4)
                     }
                 }
 
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack {
-                        Text(state.title)
-                            .font(.system(size: 14, weight: .semibold, design: .monospaced))
-                            .foregroundColor(LiveTheme.text)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(state.title)
+                                .font(.system(size: 15, weight: .semibold, design: .monospaced))
+                                .foregroundColor(LiveTheme.text)
+                            Text(state.detail)
+                                .font(.system(size: 12, design: .monospaced))
+                                .foregroundColor(state.isDone ? accent : (state.isError ? LiveTheme.danger : LiveTheme.textMuted))
+                                .lineLimit(1)
+                        }
                         Spacer()
-                        Text(state.detail)
-                            .font(.system(size: 11.5, design: .monospaced))
-                            .foregroundColor(state.isDone ? accent : LiveTheme.textMuted)
-                            .lineLimit(1)
                     }
                     .padding(.horizontal, 4)
                     .padding(.top, 2)
                 }
             } compactLeading: {
-                Image(systemName: state.symbolName)
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundColor(accent)
-                    .contentTransition(.symbolEffect(.replace))
-                    .symbolEffect(.pulse, options: .repeating, isActive: state.isActive)
+                ZStack {
+                    Circle()
+                        .fill(accent.opacity(0.22))
+                        .frame(width: 22, height: 22)
+                    Image(systemName: state.symbolName)
+                        .font(.system(size: 11.5, weight: .bold))
+                        .foregroundColor(accent)
+                        .contentTransition(.symbolEffect(.replace))
+                        .symbolEffect(.pulse, options: .repeating, isActive: state.isActive)
+                }
+                .padding(.leading, 2)
             } compactTrailing: {
                 if state.isActive {
                     Text(state.startedAt, style: .timer)
-                        .font(.system(size: 11.5, weight: .medium, design: .monospaced))
+                        .font(.system(size: 11, weight: .semibold, design: .monospaced))
                         .monospacedDigit()
                         .foregroundColor(accent)
-                        .frame(maxWidth: 42)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
+                        .frame(width: 34, alignment: .trailing)
+                        .padding(.trailing, 2)
                 } else {
-                    Image(systemName: state.isDone ? "checkmark" : "exclamationmark")
-                        .font(.system(size: 12, weight: .bold))
+                    Image(systemName: state.isDone ? "checkmark.circle.fill" : "xmark.circle.fill")
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundColor(accent)
+                        .padding(.trailing, 2)
                 }
             } minimal: {
                 Image(systemName: state.symbolName)

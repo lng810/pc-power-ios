@@ -4,6 +4,17 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.19] - 2026-12-30
+* **Dynamic Island Balance & Completion Checkmark Fix (`PowerLiveActivity.swift`, `PowerViewModel.swift`, `PCShortcuts.swift`)**:
+  * Balanced compact Dynamic Island proportions with a `22×22` tinted leading icon pill and a tighter `34pt` monospaced trailing timer.
+  * Fixed disappearing confirmation tick: now calls `activity.update(finalContent)` first, holds the green checkmark visibly for `4.5s`, and only then calls `activity.end(..., dismissalPolicy: .immediate)`.
+* **Widget Progress Badges & Live Activity Support (`Shared/PowerWidgetIntents.swift`, `SharedConfig.swift`, `PCPowerWidget.swift`)**:
+  * Migrated `PowerActionIntent` to `Shared/` as a `LiveActivityIntent` so widget taps execute in the main app process, immediately update the widget badge to amber progress states (`Waking...`, `Sleeping...`, `Shutting Down...`, `Rebooting...`, `Locking...`), launch the Dynamic Island Live Activity, and poll `/api/status` to completion.
+* **Control Center Blank Tile Fix (`PowerControlWidgets.swift`)**:
+  * Replaced parameterized `PowerActionIntent(action:)` with dedicated zero-parameter `LiveActivityIntent`s (`WakeControlIntent`, `SleepControlIntent`, `LockControlIntent`) and explicit `Label` icon/text closures.
+* **Arming Countdown Bar Clipping Fix (`Theme.swift`)**:
+  * Inset `ArmCountdownBar` by `1pt` and clipped to `shape.inset(by: 1)` so it stays cleanly inside the `1px` tile border on Reboot/Shutdown.
+
 ## [1.0.18] - 2026-12-30
 * **iOS 18+ Control Center & Lock Screen Controls (`ControlWidget`)**:
   * Added `PCPowerWidget/PowerControlWidgets.swift` (`WakeControlWidget`, `SleepControlWidget`, `LockControlWidget`) guarded by `@available(iOS 18.0, *)` and registered in `PCPowerWidgetBundle`.

@@ -112,7 +112,9 @@ struct MechanicalTileButtonStyle: ButtonStyle {
             .overlay(alignment: .bottom) {
                 if let armAccent {
                     ArmCountdownBar(color: armAccent, duration: armDuration)
-                        .clipShape(shape)
+                        .padding(.horizontal, 1)
+                        .padding(.bottom, 1)
+                        .clipShape(shape.inset(by: 1))
                 }
             }
             .overlay(
@@ -134,7 +136,7 @@ private struct ArmCountdownBar: View {
         GeometryReader { geo in
             Rectangle()
                 .fill(color.opacity(0.9))
-                .frame(width: geo.size.width * remaining, height: 2.5)
+                .frame(width: max(0, geo.size.width * remaining), height: 2.5)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         }
         .allowsHitTesting(false)

@@ -6,8 +6,12 @@ import WidgetKit
 struct WakeControlWidget: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.lng810.pcpower.control.wake") {
-            ControlWidgetButton(action: PowerActionIntent(action: "wake")) {
-                Label("Wake PC", systemImage: "bolt.fill")
+            ControlWidgetButton(action: WakeControlIntent()) {
+                Label {
+                    Text("Wake PC")
+                } icon: {
+                    Image(systemName: "bolt.fill")
+                }
             }
         }
         .displayName("Wake PC")
@@ -19,8 +23,12 @@ struct WakeControlWidget: ControlWidget {
 struct SleepControlWidget: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.lng810.pcpower.control.sleep") {
-            ControlWidgetButton(action: PowerActionIntent(action: "sleep")) {
-                Label("Sleep PC", systemImage: "moon.fill")
+            ControlWidgetButton(action: SleepControlIntent()) {
+                Label {
+                    Text("Sleep PC")
+                } icon: {
+                    Image(systemName: "moon.fill")
+                }
             }
         }
         .displayName("Sleep PC")
@@ -32,8 +40,12 @@ struct SleepControlWidget: ControlWidget {
 struct LockControlWidget: ControlWidget {
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: "com.lng810.pcpower.control.lock") {
-            ControlWidgetButton(action: PowerActionIntent(action: "lock")) {
-                Label("Lock PC", systemImage: "lock.fill")
+            ControlWidgetButton(action: LockControlIntent()) {
+                Label {
+                    Text("Lock PC")
+                } icon: {
+                    Image(systemName: "lock.fill")
+                }
             }
         }
         .displayName("Lock PC")

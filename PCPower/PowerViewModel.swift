@@ -523,8 +523,10 @@ final class PowerViewModel: ObservableObject {
         )
         currentActivity = nil
         Task {
-            let dismissAt = Date().addingTimeInterval(4.0)
-            await activity.end(ActivityContent(state: state, staleDate: nil), dismissalPolicy: .after(dismissAt))
+            let finalContent = ActivityContent(state: state, staleDate: nil)
+            await activity.update(finalContent)
+            try? await Task.sleep(nanoseconds: 4_500_000_000)
+            await activity.end(finalContent, dismissalPolicy: .immediate)
         }
     }
 

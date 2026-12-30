@@ -387,7 +387,7 @@ private struct StatusDot: View {
     private var color: Color {
         if !snapshot.isPaired { return WidgetTheme.warning }
         if snapshot.online { return WidgetTheme.success }
-        if snapshot.powerState == "waking" || snapshot.powerState == "reboot" { return WidgetTheme.warning }
+        if ["waking", "sleeping", "shutting_down", "reboot", "rebooting", "locking"].contains(snapshot.powerState) { return WidgetTheme.warning }
         return WidgetTheme.danger
     }
 

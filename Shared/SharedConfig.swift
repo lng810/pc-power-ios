@@ -45,9 +45,12 @@ struct WidgetSnapshot: Codable, Equatable {
         if online { return "Online" }
         switch powerState {
         case "sleep": return "Asleep"
+        case "sleeping": return "Sleeping..."
         case "shutdown": return "Shut Down"
-        case "reboot": return "Rebooting"
+        case "shutting_down": return "Shutting Down..."
+        case "reboot", "rebooting": return "Rebooting..."
         case "waking": return "Waking..."
+        case "locking": return "Locking..."
         case "http_401", "http_403", "http_404": return "Auth Error"
         case "err_http": return "Bad Resp"
         case "unreachable": return "Offline"
@@ -60,9 +63,12 @@ struct WidgetSnapshot: Codable, Equatable {
         if online { return "Online" }
         switch powerState {
         case "sleep": return "Asleep"
+        case "sleeping": return "Sleep..."
         case "shutdown": return "Off"
-        case "reboot": return "Reboot"
-        case "waking": return "Waking"
+        case "shutting_down": return "Off..."
+        case "reboot", "rebooting": return "Reboot..."
+        case "waking": return "Waking..."
+        case "locking": return "Lock..."
         default: return "Off"
         }
     }
