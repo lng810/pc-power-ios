@@ -17,11 +17,11 @@
       "category": "utilities",
       "versions": [
         {
-          "version": "1.0.10",
-          "date": "2026-12-30T01:17:10Z",
-          "localizedDescription": "Harden widget App Group fallback, rendering, and error diagnostics",
-          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.10/PCPower.ipa",
-          "size": 464676,
+          "version": "1.0.11",
+          "date": "2026-12-30T01:20:51Z",
+          "localizedDescription": "Auto-detect signer App Group at runtime and restore StaticConfiguration",
+          "downloadURL": "https://github.com/lng810/pc-power-ios/releases/download/v1.0.11/PCPower.ipa",
+          "size": 470614,
           "minOSVersion": "17.0"
         }
       ],
