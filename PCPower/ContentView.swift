@@ -297,15 +297,23 @@ private struct PairingView: View {
             DividerLine()
 
             // Widget Sync Diagnostic
-            HStack {
-                Text("WIDGET SYNC")
-                    .font(.system(size: 10.5, weight: .medium, design: .monospaced))
-                    .foregroundColor(Theme.textMuted)
-                    .kerning(0.6)
-                Spacer()
-                Text(SharedStore.syncStatusText)
-                    .font(.system(size: 11.5, weight: .regular, design: .monospaced))
-                    .foregroundColor(SharedStore.isSyncAvailable ? Theme.success : Theme.warning)
+            VStack(spacing: 4) {
+                HStack {
+                    Text("WIDGET SYNC")
+                        .font(.system(size: 10.5, weight: .medium, design: .monospaced))
+                        .foregroundColor(Theme.textMuted)
+                        .kerning(0.6)
+                    Spacer()
+                    Text(SharedStore.syncStatusText)
+                        .font(.system(size: 11.5, weight: .regular, design: .monospaced))
+                        .foregroundColor(SharedStore.isSyncAvailable ? Theme.success : Theme.warning)
+                }
+                HStack {
+                    Spacer()
+                    Text(SharedStore.diagnosticSummary)
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundColor(Theme.textMuted)
+                }
             }
             .padding(.vertical, 12)
 

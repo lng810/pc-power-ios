@@ -117,6 +117,9 @@ enum SharedStore {
     static let activeKeychainGroup: String? = {
         var candidates: [String] = []
         for url in bundleURLs {
+            if let appID = readEmbeddedPlistString(from: url, key: "application-identifier") {
+                candidates.append(appID)
+            }
             if let teamID = readEmbeddedPlistString(from: url, key: "com.apple.developer.team-identifier") {
                 candidates.append("\(teamID).\(SharedConfig.keychainGroupSuffix)")
             }
@@ -155,6 +158,15 @@ enum SharedStore {
 
     static var isSyncAvailable: Bool {
         activeKeychainGroup != nil || activeAppGroup != nil
+    }
+
+    static var diagnosticSummary: String {
+        let hasProfile = readEmbeddedProfileXML(from: Bundle.main.bundleURL) != nil
+        let agCount = readEmbeddedPlistArray(from: Bundle.main.bundleURL, key: "com.apple.security.application-groups").count
+        let kcCount = readEmbeddedPlistArray(from: Bundle.main.bundleURL, key: "keychain-access-groups").count
+        let agState = activeAppGroup != nil ? "OK" : "nil"
+        let kcState = activeKeychainGroup != nil ? "OK" : "nil"
+        return "prof:\(hasProfile ? "Y" : "N") ag:\(agCount)/\(agState) kc:\(kcCount)/\(kcState)"
     }
 
     private static var defaults: UserDefaults {

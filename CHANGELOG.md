@@ -4,6 +4,9 @@ All notable changes, UI updates, and GitHub Actions releases for the native Swif
 
 ---
 
+## [1.0.15] - 2026-12-30
+* **Keychain App-ID Candidate & Sync Diagnostic**: Added `application-identifier` as a dynamic Keychain Access Group candidate and added a one-line `prof/ag/kc` diagnostic under `WIDGET SYNC` in Connection Settings.
+
 ## [1.0.14] - 2026-12-30
 * **Wildcard Keychain Sharing Sync**: Added dynamic Keychain Access Group discovery (`<TEAMID>.com.lng810.pcpower.shared` using `embedded.mobileprovision` wildcard `keychain-access-groups`, zero hardcoded Team IDs) with dual-write fallback to App Groups. Allows the main app and widget extension to share credentials and live snapshots seamlessly even when signers strip `com.apple.security.application-groups`.
 * **Updated `WIDGET SYNC` Diagnostic**: Now reports `Keychain Active`, `App Group Active`, or `Sync Missing`.
